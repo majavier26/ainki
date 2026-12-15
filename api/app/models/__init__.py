@@ -10,6 +10,7 @@ from app.models.dictionary import (
     SenseGloss,
 )
 from app.models.language import Language
+from app.models.sentence import LexemeExposure, Sentence, SentenceLexeme
 from app.models.user import User, UserLanguage
 
 __all__ = [
@@ -18,9 +19,12 @@ __all__ = [
     'GrammarValue',
     'Language',
     'Lexeme',
+    'LexemeExposure',
     'LexemeForm',
     'LexemePart',
     'LexemeSense',
+    'Sentence',
+    'SentenceLexeme',
     'SenseGloss',
     'User',
     'UserLanguage',
