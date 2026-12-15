@@ -33,11 +33,3 @@ $app-width: 30rem;
   min-height: 100dvh;
   background: var(--bg);
 }
-
-.title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  text-align: center;
-  line-height: 64px;
-}

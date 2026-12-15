@@ -1,5 +1,6 @@
 import { AppShell } from '@mantine/core'
 import { Outlet } from '@tanstack/react-router'
+import { Header } from './Header'
 import classes from './Shell.module.css'
 import { TabBar } from './TabBar'
 import { useIsFullScreen, usePageTitle } from './useShellMatches'
@@ -23,7 +24,7 @@ export const Shell = () => {
       }}
     >
       <AppShell.Header>
-        <h1 className={classes.title}>{title}</h1>
+        <Header title={title} />
       </AppShell.Header>
       <AppShell.Main>
         <Outlet />
