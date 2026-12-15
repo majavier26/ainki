@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.routers import auth, health, me
+from app.routers import auth, health, languages, me, user_languages
 from app.settings import Settings, get_settings
 
 THIRTY_DAYS = 30 * 24 * 60 * 60
@@ -40,7 +40,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         https_only=settings.cookie_secure,
     )
 
-    for router in (health.router, auth.router, me.router):
+    for router in (
+        health.router,
+        auth.router,
+        me.router,
+        languages.router,
+        user_languages.router,
+    ):
         app.include_router(router, prefix='/api')
     return app
 
