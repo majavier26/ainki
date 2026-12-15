@@ -29,6 +29,8 @@ class User(Base):
     # Stored lower-cased
     email: Mapped[str] = mapped_column(Text, unique=True)
     display_name: Mapped[str] = mapped_column(Text)
+    # argon2, from pwdlib. Never compared with ==
+    password_hash: Mapped[str] = mapped_column(Text)
     # An IANA name such as Asia/Manila. Streaks count days in this zone
     timezone: Mapped[str] = mapped_column(Text)
     # The language glosses are written in

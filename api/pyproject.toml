@@ -6,9 +6,12 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.168.1",
+    "itsdangerous>=2.2.0",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic>=2",
     "pydantic-settings>=2.16.4",
     "sqlalchemy[asyncio]>=2",
+    "tzdata>=2026.6",
     "uvicorn[standard]>=0.57.0",
 ]
 

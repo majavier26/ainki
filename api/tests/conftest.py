@@ -12,9 +12,12 @@ from sqlalchemy.pool import NullPool
 from app.db import get_session
 from app.main import create_app
 from app.seed import seed
-from app.settings import get_settings
+from app.settings import Settings, get_settings
 
 API_DIR = Path(__file__).resolve().parent.parent
+
+ALLOWED_EMAIL = 'ian@example.com'
+OTHER_ALLOWED_EMAIL = 'friend@example.com'
 
 
 def _upgrade(connection: Connection) -> None:
@@ -60,12 +63,24 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 
 
 @pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[AsyncClient]:
-    app = create_app()
+def settings() -> Settings:
+    return get_settings().model_copy(
+        update={
+            'session_secret': 'test-secret-that-is-at-least-32-characters',
+            'allowed_emails': f'{ALLOWED_EMAIL}, {OTHER_ALLOWED_EMAIL.upper()}',
+            'cookie_secure': False,
+        }
+    )
+
+
+@pytest.fixture
+async def client(session: AsyncSession, settings: Settings) -> AsyncIterator[AsyncClient]:
+    app = create_app(settings)
 
     async def override_get_session() -> AsyncIterator[AsyncSession]:
         yield session
 
     app.dependency_overrides[get_session] = override_get_session
+    app.dependency_overrides[get_settings] = lambda: settings
     async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as client:
         yield client

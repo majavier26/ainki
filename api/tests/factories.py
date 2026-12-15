@@ -11,6 +11,7 @@ async def make_user(session: AsyncSession, **overrides: Any) -> User:
         'email': 'ian@example.com',
         'display_name': 'Ian',
         'timezone': 'Asia/Manila',
+        'password_hash': 'not-a-real-hash',
         **overrides,
     }
     user = User(**fields)
