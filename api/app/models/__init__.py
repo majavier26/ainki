@@ -1,6 +1,27 @@
 # Import every model here so Base.metadata knows them (Alembic reads it)
 from app.models.base import Base
+from app.models.dictionary import (
+    FormPattern,
+    GrammarValue,
+    Lexeme,
+    LexemeForm,
+    LexemePart,
+    LexemeSense,
+    SenseGloss,
+)
 from app.models.language import Language
 from app.models.user import User, UserLanguage
 
-__all__ = ['Base', 'Language', 'User', 'UserLanguage']
+__all__ = [
+    'Base',
+    'FormPattern',
+    'GrammarValue',
+    'Language',
+    'Lexeme',
+    'LexemeForm',
+    'LexemePart',
+    'LexemeSense',
+    'SenseGloss',
+    'User',
+    'UserLanguage',
+]

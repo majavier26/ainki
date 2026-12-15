@@ -30,3 +30,13 @@ def pg_enum(enum: type[StrEnum], name: str) -> Enum:
 cefr = pg_enum(Cefr, 'cefr')
 text_direction = pg_enum(TextDirection, 'text_direction')
 gloss_view = pg_enum(GlossView, 'gloss_view')
+
+
+class LexemeKind(StrEnum):
+    word = 'word'
+    expression = 'expression'
+    idiom = 'idiom'
+    affix = 'affix'
+
+
+lexeme_kind = pg_enum(LexemeKind, 'lexeme_kind')
