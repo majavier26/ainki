@@ -74,7 +74,7 @@ export const AuthPanel = ({ onSignedIn }: Props) => {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate={false}>
+    <form onSubmit={onSubmit}>
       <Stack gap="md">
         {mode === 'sign-up' && (
           <TextInput name="display_name" label="Your name" autoComplete="nickname" required />

@@ -1,11 +1,11 @@
-import { Center, Loader, Menu, Modal, UnstyledButton } from '@mantine/core'
+import { Center, Loader, Menu, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconCheck, IconChevronDown, IconPlus } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useCurrentLanguage, useMakeCurrent } from '../../api/queries/currentLanguage'
 import { userLanguagesQuery } from '../../api/queries/languages'
-import { LanguageLevelForm } from '../languages/LanguageLevelForm'
+import { AddLanguageModal } from './AddLanguageModal'
 import classes from './Header.module.css'
 
 export const LanguageSwitcher = () => {
@@ -55,21 +55,11 @@ export const LanguageSwitcher = () => {
         </Menu.Dropdown>
       </Menu>
 
-      <Modal opened={addOpen} onClose={addModal.close} title="Add a language" centered>
-        <Suspense
-          fallback={
-            <Center py="lg">
-              <Loader />
-            </Center>
-          }
-        >
-          <LanguageLevelForm
-            takenCodes={userLanguages.data?.map((language): string => language.code) ?? []}
-            submitLabel="Add language"
-            onAdded={addModal.close}
-          />
-        </Suspense>
-      </Modal>
+      <AddLanguageModal
+        opened={addOpen}
+        onClose={addModal.close}
+        takenCodes={userLanguages.data?.map((language): string => language.code) ?? []}
+      />
     </>
   )
 }
