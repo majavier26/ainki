@@ -19,7 +19,7 @@ Run from the repo root unless noted.
 
 | What | Command |
 | --- | --- |
-| Start Postgres | `docker compose up -d db` |
+| Start Postgres | `docker compose up -d db` (on host port 5433, see below) |
 | Start web and API together | `npm run dev` (web on http://127.0.0.1:5173, API on http://127.0.0.1:8000, `/api` proxied) |
 | Migrate | `cd api && uv run alembic upgrade head` |
 | Seed reference data | `cd api && uv run python -m app.seed` |
@@ -76,4 +76,4 @@ Don't add a dependency that isn't in the story's spec without asking first.
 4. If the spec is ambiguous or contradicts this file, stop and ask. Don't guess, and don't widen the scope.
 5. At the end of a story, go through its **Done when** list and say what passed and what didn't.
 
-Dev environment: Windows with Docker Desktop and VS Code. Commands run natively on Windows (PowerShell or Git Bash) with the Windows installs of Node 22, uv and Docker, not inside WSL. Keep scripts shell-neutral (no POSIX-only syntax in npm scripts), and keep files LF (`.gitattributes`). CI runs on Linux, which catches anything that only works on Windows.
+Dev environment: Windows with Docker Desktop and VS Code. Commands run natively on Windows (PowerShell or Git Bash) with the Windows installs of Node 22, uv and Docker, not inside WSL. Keep scripts shell-neutral (no POSIX-only syntax in npm scripts), and keep files LF (`.gitattributes`). CI runs on Linux, which catches anything that only works on Windows. A Windows Postgres 18 service holds port 5432 on the dev PC, so Docker Postgres is published on `127.0.0.1:5433` (CI uses its own service on 5432).
