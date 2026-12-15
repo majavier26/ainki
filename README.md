@@ -10,16 +10,16 @@ Needs Node 22, Python 3.12 with [uv](https://docs.astral.sh/uv/), and Docker.
 
 ```sh
 npm install                 # root: installs concurrently
-npm --prefix web install    # web dependencies
+npm --prefix app install    # app dependencies
 cd api && uv sync && cd ..  # API dependencies
 cp api/.env.example api/.env
 npm run dev
 ```
 
-Then open http://127.0.0.1:5173. The web app runs on port 5173 and proxies `/api` to the API on
+Then open http://127.0.0.1:5173. The app runs on port 5173 and proxies `/api` to the API on
 http://127.0.0.1:8000.
 
 ## More
 
 - [`CLAUDE.md`](CLAUDE.md): commands, stack and conventions.
-- [`docs/`](docs/): specs, one folder per sprint.
+- `../docs/`: specs, one folder per sprint. They live next to this repo, outside it.
