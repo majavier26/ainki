@@ -1,0 +1,43 @@
+/* The app stays phone-width and centred on wide screens, as in the prototype */
+$app-width: 30rem;
+
+.root {
+  min-height: 100dvh;
+  background: var(--ground);
+}
+
+.header,
+.footer,
+.main {
+  max-width: $app-width;
+  margin-inline: auto;
+}
+
+.header,
+.footer {
+  left: 0;
+  right: 0;
+  border: 0;
+}
+
+.header {
+  background: var(--bg);
+  box-shadow: 0 6px 16px light-dark(rgba(91, 75, 216, 0.06), rgba(0, 0, 0, 0.25));
+}
+
+.footer {
+  background: transparent;
+}
+
+.main {
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 64px;
+}
