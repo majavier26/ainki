@@ -1,0 +1,17 @@
+[
+  { "language_code": "es", "label": "Present indicative", "feats": { "Mood": "Ind", "Tense": "Pres" }, "applies_to": { "upos": "VERB" }, "level": "A1", "sort_order": 1 },
+  { "language_code": "es", "label": "Preterite", "feats": { "Mood": "Ind", "Tense": "Past" }, "applies_to": { "upos": "VERB" }, "level": "A2", "sort_order": 2 },
+  { "language_code": "es", "label": "Imperfect", "feats": { "Mood": "Ind", "Tense": "Imp" }, "applies_to": { "upos": "VERB" }, "level": "A2", "sort_order": 3 },
+  { "language_code": "es", "label": "Future", "feats": { "Mood": "Ind", "Tense": "Fut" }, "applies_to": { "upos": "VERB" }, "level": "A2", "sort_order": 4 },
+  { "language_code": "es", "label": "Present subjunctive", "feats": { "Mood": "Sub", "Tense": "Pres" }, "applies_to": { "upos": "VERB" }, "level": "B1", "sort_order": 5 },
+  { "language_code": "es", "label": "Conditional", "feats": { "Mood": "Cnd" }, "applies_to": { "upos": "VERB" }, "level": "B1", "sort_order": 6 },
+  { "language_code": "es", "label": "Imperative", "feats": { "Mood": "Imp" }, "applies_to": { "upos": "VERB" }, "level": "A2", "sort_order": 7 },
+  { "language_code": "es", "label": "Imperfect subjunctive", "feats": { "Mood": "Sub", "Tense": "Imp" }, "applies_to": { "upos": "VERB" }, "level": "B2", "sort_order": 8 },
+  { "language_code": "ja", "label": "Polite (ます)", "feats": { "Polite": "Form" }, "applies_to": { "upos": "VERB" }, "level": "A1", "sort_order": 1 },
+  { "language_code": "ja", "label": "Negative (ない)", "feats": { "Polarity": "Neg" }, "applies_to": { "upos": "VERB" }, "level": "A1", "sort_order": 2 },
+  { "language_code": "ja", "label": "Past (た)", "feats": { "Tense": "Past" }, "applies_to": { "upos": ["VERB", "AUX"] }, "level": "A1", "sort_order": 3 },
+  { "language_code": "ja", "label": "Te-form (て)", "feats": { "Form": "Te" }, "applies_to": { "upos": "VERB" }, "level": "A1", "sort_order": 4, "provisional": true },
+  { "language_code": "ja", "label": "Potential", "feats": { "Mood": "Pot" }, "applies_to": { "upos": "VERB" }, "level": "A2", "sort_order": 7 },
+  { "language_code": "ja", "label": "Passive", "feats": { "Voice": "Pass" }, "applies_to": { "upos": "VERB" }, "level": "B1", "sort_order": 8 },
+  { "language_code": "ja", "label": "Causative", "feats": { "Voice": "Cau" }, "applies_to": { "upos": "VERB" }, "level": "B1", "sort_order": 9 }
+]
