@@ -1,9 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { meQuery } from '../api/queries/me'
 import { Shell } from '../components/shell/Shell'
+import { where } from '../domain/routing'
 
 export const Route = createFileRoute('/_app')({
-  // TODO(S0-03): ensureQueryData(meQuery) and redirect according to where(me). Lets everyone in.
-  beforeLoad: () => undefined,
+  beforeLoad: async ({ context, location }) => {
+    const me = await context.queryClient.ensureQueryData(meQuery)
+    const to = where(me)
+    if (to === '/sign-in') throw redirect({ to, search: { redirect: location.href } })
+    if (to === '/welcome') throw redirect({ to })
+  },
   component: AppLayout,
 })
 

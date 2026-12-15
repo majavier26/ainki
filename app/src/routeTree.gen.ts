@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCardsRouteImport } from './routes/_app/cards'
 import { Route as AppChatsRouteImport } from './routes/_app/chats'
@@ -19,6 +21,16 @@ import { Route as AppProfileRouteImport } from './routes/_app/profile'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -54,6 +66,8 @@ const AppProfileRoute = AppProfileRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/sign-in': typeof SignInRoute
+  '/welcome': typeof WelcomeRoute
   '/cards': typeof AppCardsRoute
   '/chats': typeof AppChatsRoute
   '/news': typeof AppNewsRoute
@@ -61,6 +75,8 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AppProfileRoute
 }
 export interface FileRoutesByTo {
+  '/sign-in': typeof SignInRoute
+  '/welcome': typeof WelcomeRoute
   '/cards': typeof AppCardsRoute
   '/chats': typeof AppChatsRoute
   '/news': typeof AppNewsRoute
@@ -71,6 +87,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/sign-in': typeof SignInRoute
+  '/welcome': typeof WelcomeRoute
   '/_app/cards': typeof AppCardsRoute
   '/_app/chats': typeof AppChatsRoute
   '/_app/news': typeof AppNewsRoute
@@ -80,12 +98,30 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cards' | '/chats' | '/news' | '/practice' | '/profile'
+  fullPaths:
+    | '/'
+    | '/sign-in'
+    | '/welcome'
+    | '/cards'
+    | '/chats'
+    | '/news'
+    | '/practice'
+    | '/profile'
   fileRoutesByTo: FileRoutesByTo
-  to: '/cards' | '/chats' | '/news' | '/practice' | '/profile' | '/'
+  to:
+    | '/sign-in'
+    | '/welcome'
+    | '/cards'
+    | '/chats'
+    | '/news'
+    | '/practice'
+    | '/profile'
+    | '/'
   id:
     | '__root__'
     | '/_app'
+    | '/sign-in'
+    | '/welcome'
     | '/_app/cards'
     | '/_app/chats'
     | '/_app/news'
@@ -96,6 +132,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  SignInRoute: typeof SignInRoute
+  WelcomeRoute: typeof WelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -105,6 +143,20 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -174,6 +226,8 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  SignInRoute: SignInRoute,
+  WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

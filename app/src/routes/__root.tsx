@@ -1,4 +1,5 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router'
+import type { QueryClient } from '@tanstack/react-query'
+import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 
 // Devtools load in dev only, so they stay out of the production bundle
@@ -19,7 +20,9 @@ const Devtools = import.meta.env.DEV
     })
   : null
 
-export const Route = createRootRoute({
+export type RouterContext = { queryClient: QueryClient }
+
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
 })
 

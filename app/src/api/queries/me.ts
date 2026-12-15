@@ -1,0 +1,68 @@
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
+import type { Me } from '../../domain/user'
+import { toMe } from '../adapters/me'
+import { ApiError, apiFetch } from '../http'
+import { keys } from '../keys'
+import { meSchema } from '../schemas/me'
+
+/** The signed-in user, or null when signed out. The one source of truth for auth state. */
+export const meQuery = queryOptions({
+  queryKey: keys.me(),
+  queryFn: async ({ signal }): Promise<Me | null> => {
+    try {
+      return toMe(await apiFetch('/api/me', meSchema, { signal }))
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) return null
+      throw error
+    }
+  },
+  staleTime: 5 * 60_000,
+})
+
+export type SignInInput = { email: string; password: string }
+export type SignUpInput = SignInInput & { displayName: string; timezone: string }
+
+export const useSignIn = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: SignInInput): Promise<Me> =>
+      toMe(await apiFetch('/api/auth/sign-in', meSchema, { method: 'POST', json: input })),
+    onSuccess: (me) => {
+      queryClient.setQueryData(keys.me(), me)
+    },
+  })
+}
+
+export const useSignUp = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: SignUpInput): Promise<Me> =>
+      toMe(
+        await apiFetch('/api/auth/sign-up', meSchema, {
+          method: 'POST',
+          json: {
+            email: input.email,
+            password: input.password,
+            display_name: input.displayName,
+            timezone: input.timezone,
+          },
+        }),
+      ),
+    onSuccess: (me) => {
+      queryClient.setQueryData(keys.me(), me)
+    },
+  })
+}
+
+export const useSignOut = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/auth/sign-out', z.undefined(), { method: 'POST' }),
+    onSuccess: () => {
+      // Drop everything that belonged to this user, then record that nobody is signed in
+      queryClient.removeQueries()
+      queryClient.setQueryData(keys.me(), null)
+    },
+  })
+}
