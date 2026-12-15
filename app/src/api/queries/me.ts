@@ -55,17 +55,15 @@ export const useSignUp = () => {
   })
 }
 
-export const useSignOut = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
+export const useSignOut = () =>
+  useMutation({
     mutationFn: () => apiFetch('/api/auth/sign-out', z.undefined(), { method: 'POST' }),
     onSuccess: () => {
-      // Drop everything that belonged to this user, then record that nobody is signed in
-      queryClient.removeQueries()
-      queryClient.setQueryData(keys.me(), null)
+      // A full load of /sign-in drops every cached query that belonged to this user. Clearing
+      // the cache in place would first re-render the signed-in screens with no user.
+      window.location.replace('/sign-in')
     },
   })
-}
 
 export type MeUpdate = { timezone?: string; displayName?: string }
 
