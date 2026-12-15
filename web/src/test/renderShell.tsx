@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { Shell } from '../components/shell/Shell'
+import { theme } from '../theme'
 
 const PAGES = ['/', '/chats', '/practice', '/news', '/cards', '/profile'] as const
 
@@ -34,7 +35,7 @@ export const renderShellAt = (path: string) => {
   })
 
   return render(
-    <MantineProvider>
+    <MantineProvider theme={theme}>
       <RouterProvider router={router} />
     </MantineProvider>,
   )

@@ -47,8 +47,9 @@
   padding: 0 5px;
   border-radius: 999px;
   background: var(--orange);
-  /* --peachink, not white: white on the orange fails contrast */
-  color: var(--peachink);
+  /* Light --peachink (#2c1600) in both themes, as in the prototype. White on the orange fails
+     contrast (2.08:1), and so does dark --peachink (#ffd9b3, 1.57:1). This one is 8.26:1. */
+  color: #2c1600;
   font-size: 11px;
   font-weight: 800;
   line-height: 18px;
