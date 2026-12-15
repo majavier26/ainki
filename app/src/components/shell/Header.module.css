@@ -7,8 +7,42 @@
   padding: 0 12px;
 }
 
-.switcher {
+.start {
   justify-self: start;
+  min-width: 0;
+}
+
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 10px 0 6px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--pri) 45%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+.code {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--lav);
+  color: var(--lavink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.languageName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .title {

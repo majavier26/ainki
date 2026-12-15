@@ -1,5 +1,6 @@
 import { IconMessageCircle } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
+import { useCurrentLanguage } from '../../api/queries/currentLanguage'
 import { EmptyState } from '../../components/EmptyState'
 
 export const Route = createFileRoute('/_app/chats')({
@@ -8,7 +9,7 @@ export const Route = createFileRoute('/_app/chats')({
 })
 
 function ChatsPage() {
-  const languageName = 'your language' // TODO(S0-03): useCurrentLanguage()
+  const languageName = useCurrentLanguage().name
   return (
     <EmptyState
       icon={IconMessageCircle}
