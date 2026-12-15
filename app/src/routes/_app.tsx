@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { meQuery } from '../api/queries/me'
 import { Shell } from '../components/shell/Shell'
 import { where } from '../domain/routing'
+import { useSyncTimezone } from '../hooks/useSyncTimezone'
 
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context, location }) => {
@@ -14,5 +15,6 @@ export const Route = createFileRoute('/_app')({
 })
 
 function AppLayout() {
+  useSyncTimezone()
   return <Shell />
 }

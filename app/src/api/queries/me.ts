@@ -66,3 +66,21 @@ export const useSignOut = () => {
     },
   })
 }
+
+export type MeUpdate = { timezone?: string; displayName?: string }
+
+export const useUpdateMe = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: MeUpdate): Promise<Me> =>
+      toMe(
+        await apiFetch('/api/me', meSchema, {
+          method: 'PATCH',
+          json: { timezone: input.timezone, display_name: input.displayName },
+        }),
+      ),
+    onSuccess: (me) => {
+      queryClient.setQueryData(keys.me(), me)
+    },
+  })
+}
