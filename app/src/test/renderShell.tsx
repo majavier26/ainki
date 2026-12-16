@@ -18,7 +18,7 @@ import { theme } from '../theme'
 import { meRow } from './fixtures'
 
 const PAGES = ['/', '/chats', '/practice', '/news', '/cards', '/profile'] as const
-type Page = (typeof PAGES)[number]
+type Page = (typeof PAGES)[number] | '/chats/$conversationId'
 
 /** Real page components to mount in place of the stand-ins, such as the Chats list */
 export type PageOverrides = Partial<Record<Page, ComponentType>>
@@ -61,11 +61,18 @@ export const renderShellAt = (
         : () => <p>Page {page}</p>,
     })
   })
+  const RealThread = pages['/chats/$conversationId']
   const thread = createRoute({
     getParentRoute: () => rootRoute,
     path: '/chats/$conversationId',
     staticData: { fullScreen: true, title: 'Chat' },
-    component: ThreadStandIn,
+    component: RealThread
+      ? () => (
+          <Suspense fallback={<p>Loading</p>}>
+            <RealThread />
+          </Suspense>
+        )
+      : ThreadStandIn,
   })
   const fullScreen = createRoute({
     getParentRoute: () => rootRoute,

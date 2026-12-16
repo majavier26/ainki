@@ -47,3 +47,25 @@ export const apiFetch = async <S extends z.ZodType>(
   const data: unknown = res.status === 204 ? undefined : await res.json()
   return schema.parse(data)
 }
+
+/**
+ * Posts `json` and returns the response body as a stream, for a reply streamed as server-sent
+ * events. A refusal before the stream starts (404, 409, 422, 503) throws `ApiError` with the
+ * API's detail.
+ */
+export const apiStream = async (
+  path: `/api/${string}`,
+  json: unknown,
+  signal?: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> => {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { Accept: 'text/event-stream', 'Content-Type': 'application/json' },
+    body: JSON.stringify(json),
+    credentials: 'same-origin',
+    signal,
+  })
+  if (!res.ok) throw new ApiError(res.status, await errorMessage(res))
+  if (!res.body) throw new ApiError(res.status, 'The reply came back empty')
+  return res.body
+}

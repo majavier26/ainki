@@ -1,10 +1,10 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import type { ConversationSummary } from '../../domain/conversation'
-import { toConversationSummary } from '../adapters/conversation'
+import type { ConversationSummary, Thread } from '../../domain/conversation'
+import { toConversationSummary, toThread } from '../adapters/conversation'
 import { apiFetch } from '../http'
 import { keys } from '../keys'
-import { conversationSummarySchema } from '../schemas/conversation'
+import { conversationSummarySchema, threadSchema } from '../schemas/conversation'
 
 /** The current language's chats, most recently active first. */
 export const conversationsQuery = (userLanguageId: string) =>
@@ -35,3 +35,15 @@ export const useCreateConversation = (userLanguageId: string) => {
     },
   })
 }
+
+/** How often an open thread checks back while a reply it didn't start is being written */
+export const REPLYING_POLL_MS = 1500
+
+/** One chat with its messages. Reading it never calls Claude. */
+export const threadQuery = (userLanguageId: string, conversationId: string) =>
+  queryOptions({
+    queryKey: keys.thread(userLanguageId, conversationId),
+    queryFn: async ({ signal }): Promise<Thread> =>
+      toThread(await apiFetch(`/api/conversations/${conversationId}`, threadSchema, { signal })),
+    refetchInterval: (query) => (query.state.data?.replying ? REPLYING_POLL_MS : false),
+  })

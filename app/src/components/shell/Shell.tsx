@@ -14,7 +14,7 @@ export const Shell = () => {
 
   return (
     <AppShell
-      header={{ height: HEADER_HEIGHT }}
+      header={{ height: HEADER_HEIGHT, collapsed: fullScreen }}
       footer={{ height: TAB_BAR_HEIGHT, collapsed: fullScreen }}
       classNames={{
         root: classes.root,
@@ -23,9 +23,11 @@ export const Shell = () => {
         footer: classes.footer,
       }}
     >
-      <AppShell.Header>
-        <Header title={title} />
-      </AppShell.Header>
+      {!fullScreen && (
+        <AppShell.Header>
+          <Header title={title} />
+        </AppShell.Header>
+      )}
       <AppShell.Main>
         <Outlet />
       </AppShell.Main>
