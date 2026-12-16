@@ -1,6 +1,10 @@
+from typing import Annotated
+
+from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import CurrentUser, Session
 from app.models import Language, User, UserLanguage
 from app.schemas.me import CurrentLanguage, Me
 
@@ -33,3 +37,16 @@ async def load_me(session: AsyncSession, user: User) -> Me:
         gloss_language=user.gloss_language,
         current_language=current,
     )
+
+
+async def current_user_language(user: CurrentUser, session: Session) -> UserLanguage:
+    """The language the user studies now. 409 when they haven't picked one yet."""
+    user_language = await session.scalar(
+        select(UserLanguage).where(UserLanguage.user_id == user.id, UserLanguage.is_current)
+    )
+    if user_language is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, 'Pick a language first')
+    return user_language
+
+
+CurrentUserLanguage = Annotated[UserLanguage, Depends(current_user_language)]

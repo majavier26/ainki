@@ -52,8 +52,10 @@ class Sentence(Base):
     segments: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, server_default=sql_text("'[]'::jsonb")
     )
-    # No foreign keys yet: S1-01, S3-01 and S4-02 add them with their tables
-    message_id: Mapped[uuid.UUID | None]
+    message_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey('messages.id', ondelete='CASCADE')
+    )
+    # No foreign keys yet: S3-01 and S4-02 add them with their tables
     article_id: Mapped[uuid.UUID | None]
     # Which paragraph of the article: 0 is the title, 1 the summary
     paragraph: Mapped[int | None] = mapped_column(SmallInteger)
