@@ -14,10 +14,11 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCardsRouteImport } from './routes/_app/cards'
-import { Route as AppChatsRouteImport } from './routes/_app/chats'
 import { Route as AppNewsRouteImport } from './routes/_app/news'
 import { Route as AppPracticeRouteImport } from './routes/_app/practice'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
+import { Route as AppChatsIndexRouteImport } from './routes/_app/chats.index'
+import { Route as AppChatsConversationIdRouteImport } from './routes/_app/chats.$conversationId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -43,11 +44,6 @@ const AppCardsRoute = AppCardsRouteImport.update({
   path: '/cards',
   getParentRoute: () => AppRoute,
 } as any)
-const AppChatsRoute = AppChatsRouteImport.update({
-  id: '/chats',
-  path: '/chats',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppNewsRoute = AppNewsRouteImport.update({
   id: '/news',
   path: '/news',
@@ -63,26 +59,38 @@ const AppProfileRoute = AppProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AppRoute,
 } as any)
+const AppChatsIndexRoute = AppChatsIndexRouteImport.update({
+  id: '/chats/',
+  path: '/chats/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppChatsConversationIdRoute = AppChatsConversationIdRouteImport.update({
+  id: '/chats/$conversationId',
+  path: '/chats/$conversationId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/sign-in': typeof SignInRoute
   '/welcome': typeof WelcomeRoute
   '/cards': typeof AppCardsRoute
-  '/chats': typeof AppChatsRoute
   '/news': typeof AppNewsRoute
   '/practice': typeof AppPracticeRoute
   '/profile': typeof AppProfileRoute
+  '/chats/$conversationId': typeof AppChatsConversationIdRoute
+  '/chats/': typeof AppChatsIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/welcome': typeof WelcomeRoute
   '/cards': typeof AppCardsRoute
-  '/chats': typeof AppChatsRoute
   '/news': typeof AppNewsRoute
   '/practice': typeof AppPracticeRoute
   '/profile': typeof AppProfileRoute
   '/': typeof AppIndexRoute
+  '/chats/$conversationId': typeof AppChatsConversationIdRoute
+  '/chats': typeof AppChatsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -90,11 +98,12 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/welcome': typeof WelcomeRoute
   '/_app/cards': typeof AppCardsRoute
-  '/_app/chats': typeof AppChatsRoute
   '/_app/news': typeof AppNewsRoute
   '/_app/practice': typeof AppPracticeRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/chats/$conversationId': typeof AppChatsConversationIdRoute
+  '/_app/chats/': typeof AppChatsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -103,31 +112,34 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/welcome'
     | '/cards'
-    | '/chats'
     | '/news'
     | '/practice'
     | '/profile'
+    | '/chats/$conversationId'
+    | '/chats/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
     | '/welcome'
     | '/cards'
-    | '/chats'
     | '/news'
     | '/practice'
     | '/profile'
     | '/'
+    | '/chats/$conversationId'
+    | '/chats'
   id:
     | '__root__'
     | '/_app'
     | '/sign-in'
     | '/welcome'
     | '/_app/cards'
-    | '/_app/chats'
     | '/_app/news'
     | '/_app/practice'
     | '/_app/profile'
     | '/_app/'
+    | '/_app/chats/$conversationId'
+    | '/_app/chats/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -173,13 +185,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCardsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/chats': {
-      id: '/_app/chats'
-      path: '/chats'
-      fullPath: '/chats'
-      preLoaderRoute: typeof AppChatsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/news': {
       id: '/_app/news'
       path: '/news'
@@ -201,25 +206,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/chats/': {
+      id: '/_app/chats/'
+      path: '/chats'
+      fullPath: '/chats/'
+      preLoaderRoute: typeof AppChatsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/chats/$conversationId': {
+      id: '/_app/chats/$conversationId'
+      path: '/chats/$conversationId'
+      fullPath: '/chats/$conversationId'
+      preLoaderRoute: typeof AppChatsConversationIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppCardsRoute: typeof AppCardsRoute
-  AppChatsRoute: typeof AppChatsRoute
   AppNewsRoute: typeof AppNewsRoute
   AppPracticeRoute: typeof AppPracticeRoute
   AppProfileRoute: typeof AppProfileRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppChatsConversationIdRoute: typeof AppChatsConversationIdRoute
+  AppChatsIndexRoute: typeof AppChatsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppCardsRoute: AppCardsRoute,
-  AppChatsRoute: AppChatsRoute,
   AppNewsRoute: AppNewsRoute,
   AppPracticeRoute: AppPracticeRoute,
   AppProfileRoute: AppProfileRoute,
   AppIndexRoute: AppIndexRoute,
+  AppChatsConversationIdRoute: AppChatsConversationIdRoute,
+  AppChatsIndexRoute: AppChatsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
