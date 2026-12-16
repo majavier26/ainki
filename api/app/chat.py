@@ -4,9 +4,12 @@ import json
 import re
 import unicodedata
 from collections.abc import AsyncIterator
+from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import func, select
+from fastapi import HTTPException, status
+from sqlalchemy import func, select, tuple_
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.claude import Claude, ClaudeError
@@ -29,6 +32,66 @@ def title_from(body: str) -> str:
     cut = text[:TITLE_LENGTH]
     space = cut.rfind(' ')
     return (cut[:space] if space > 0 else cut).rstrip() + '…'
+
+
+@dataclass(frozen=True)
+class Saved:
+    """What a send should do once your message is saved."""
+
+    # True only when this request inserted the message, not on a Retry
+    inserted: bool
+    # Set when the reply was already saved (while you were away): answer done with it
+    answered_by: UUID | None = None
+
+
+async def save_learner_message(
+    session: AsyncSession, conversation: Conversation, message_id: UUID, body: str
+) -> Saved:
+    """Saves your message once, however many times it's sent. The browser makes the id, so a
+    double tap or a Retry sends the same one, and the insert ignores an id it already has."""
+    inserted = await session.scalar(
+        insert(Message)
+        .values(
+            id=message_id,
+            conversation_id=conversation.id,
+            role=MessageRole.learner,
+            body=body,
+        )
+        .on_conflict_do_nothing(index_elements=[Message.id])
+        .returning(Message.id)
+    )
+    if inserted is not None:
+        if conversation.title == NEW_CHAT_TITLE:
+            conversation.title = title_from(body)
+        conversation.updated_at = func.clock_timestamp()
+        await session.commit()
+        return Saved(inserted=True)
+
+    existing = await session.get(Message, message_id)
+    if (
+        existing is None
+        or existing.conversation_id != conversation.id
+        or existing.role != MessageRole.learner
+    ):
+        raise HTTPException(status.HTTP_409_CONFLICT, 'That message id is taken')
+    following = await session.scalar(
+        select(Message)
+        .where(
+            Message.conversation_id == conversation.id,
+            tuple_(Message.created_at, Message.id) > tuple_(existing.created_at, existing.id),
+        )
+        .order_by(Message.created_at, Message.id)
+        .limit(1)
+    )
+    if following is None:
+        return Saved(inserted=False)  # a Retry of your last message
+    if following.role == MessageRole.partner:
+        return Saved(inserted=False, answered_by=following.id)
+    raise HTTPException(status.HTTP_409_CONFLICT, 'Only your last message can be retried')
+
+
+async def already_answered(partner_id: UUID) -> AsyncIterator[str]:
+    yield sse('done', {'id': str(partner_id)})
 
 
 def sse(event: str, data: object) -> str:

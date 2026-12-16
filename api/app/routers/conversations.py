@@ -3,16 +3,21 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
-from sqlalchemy import func, select, true
+from sqlalchemy import select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import CurrentUser, Session
-from app.chat import NEW_CHAT_TITLE, recent_history, reply_events, title_from
+from app.chat import (
+    NEW_CHAT_TITLE,
+    already_answered,
+    recent_history,
+    reply_events,
+    save_learner_message,
+)
 from app.claude import ClaudeDep
 from app.db import SessionFactory, get_session_factory
 from app.me import CurrentUserLanguage
 from app.models import Conversation, Language, Message, User, UserLanguage
-from app.models.enums import MessageRole
 from app.prompts.chat import chat_system_prompt
 from app.schemas.conversations import (
     ConversationSummary,
@@ -128,19 +133,13 @@ async def send_message(
     language = await session.get(Language, user_language.language_code)
     assert language is not None
 
-    # Your message is saved before Claude is called
-    session.add(
-        Message(
-            id=body.id,
-            conversation_id=conversation.id,
-            role=MessageRole.learner,
-            body=body.body,
+    # Your message is saved before Claude is called, and only once (LOCAL-0605)
+    saved = await save_learner_message(session, conversation, body.id, body.body)
+    headers = {'Cache-Control': 'no-cache'}
+    if saved.answered_by is not None:
+        return StreamingResponse(
+            already_answered(saved.answered_by), media_type='text/event-stream', headers=headers
         )
-    )
-    if conversation.title == NEW_CHAT_TITLE:
-        conversation.title = title_from(body.body)
-    conversation.updated_at = func.clock_timestamp()
-    await session.commit()
 
     history = await recent_history(session, conversation.id)
     events = reply_events(
@@ -151,6 +150,4 @@ async def send_message(
         history=history,
         model=settings.chat_model,
     )
-    return StreamingResponse(
-        events, media_type='text/event-stream', headers={'Cache-Control': 'no-cache'}
-    )
+    return StreamingResponse(events, media_type='text/event-stream', headers=headers)
