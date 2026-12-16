@@ -11,7 +11,6 @@ from app.chat import (
     NEW_CHAT_TITLE,
     already_answered,
     recent_history,
-    reply_events,
     save_learner_message,
 )
 from app.claude import ClaudeDep
@@ -19,6 +18,7 @@ from app.db import SessionFactory, get_session_factory
 from app.me import CurrentUserLanguage
 from app.models import Conversation, Language, Message, User, UserLanguage
 from app.prompts.chat import chat_system_prompt
+from app.replies import is_replying, read_events, start_reply
 from app.schemas.conversations import (
     ConversationSummary,
     LastMessage,
@@ -29,6 +29,8 @@ from app.schemas.conversations import (
 from app.settings import Settings, get_settings
 
 router = APIRouter(prefix='/conversations', tags=['conversations'])
+
+A_REPLY_IS_BEING_WRITTEN = 'A reply is already being written'
 
 
 async def owned_conversation(
@@ -107,6 +109,7 @@ async def get_thread(conversation_id: UUID, user: CurrentUser, session: Session)
     return Thread(
         id=conversation.id,
         title=conversation.title,
+        replying=is_replying(conversation.id),
         messages=[
             MessageOut(id=m.id, role=m.role, body=m.body, created_at=m.created_at) for m in messages
         ],
@@ -133,6 +136,9 @@ async def send_message(
     language = await session.get(Language, user_language.language_code)
     assert language is not None
 
+    if is_replying(conversation.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, A_REPLY_IS_BEING_WRITTEN)
+
     # Your message is saved before Claude is called, and only once (LOCAL-0605)
     saved = await save_learner_message(session, conversation, body.id, body.body)
     headers = {'Cache-Control': 'no-cache'}
@@ -142,7 +148,11 @@ async def send_message(
         )
 
     history = await recent_history(session, conversation.id)
-    events = reply_events(
+    # Checked again with no await before start_reply: another send may have started one
+    # while this request was saving
+    if is_replying(conversation.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, A_REPLY_IS_BEING_WRITTEN)
+    queue, _task = start_reply(
         claude=claude,
         session_factory=session_factory,
         conversation_id=conversation.id,
@@ -150,4 +160,4 @@ async def send_message(
         history=history,
         model=settings.chat_model,
     )
-    return StreamingResponse(events, media_type='text/event-stream', headers=headers)
+    return StreamingResponse(read_events(queue), media_type='text/event-stream', headers=headers)

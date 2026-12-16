@@ -32,6 +32,8 @@ class Thread(BaseModel):
     id: UUID
     title: str
     messages: list[MessageOut]
+    # A reply is being written right now (LOCAL-0606). The thread shows dots and polls
+    replying: bool = False
 
 
 MessageBody = Annotated[

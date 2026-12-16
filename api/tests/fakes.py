@@ -1,5 +1,6 @@
 """Stand-ins for the outside world. No test calls the real Claude API."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any
@@ -15,6 +16,8 @@ class ScriptedReply:
     pieces: list[str]
     # Raise ClaudeError after this many pieces: 0 fails before the first one
     fail_after: int | None = None
+    # Wait for FakeClaude.gate after this many pieces, setting FakeClaude.paused meanwhile
+    pause_after: int | None = None
 
 
 @dataclass
@@ -25,9 +28,14 @@ class FakeClaude:
     replies: list[ScriptedReply] = field(default_factory=list)
     answers: list[BaseModel | ClaudeError] = field(default_factory=list)
     calls: list[dict[str, Any]] = field(default_factory=list)
+    # A reply with pause_after sets paused when it stops, and goes on once gate is set
+    paused: asyncio.Event = field(default_factory=asyncio.Event)
+    gate: asyncio.Event = field(default_factory=asyncio.Event)
 
-    def reply(self, *pieces: str, fail_after: int | None = None) -> None:
-        self.replies.append(ScriptedReply(list(pieces), fail_after))
+    def reply(
+        self, *pieces: str, fail_after: int | None = None, pause_after: int | None = None
+    ) -> None:
+        self.replies.append(ScriptedReply(list(pieces), fail_after, pause_after))
 
     def answer(self, answer: BaseModel | ClaudeError) -> None:
         self.answers.append(answer)
@@ -48,6 +56,9 @@ class FakeClaude:
             raise AssertionError('FakeClaude was asked for a reply nobody queued')
         script = self.replies.pop(0)
         for index, piece in enumerate(script.pieces):
+            if script.pause_after == index:
+                self.paused.set()
+                await self.gate.wait()
             if script.fail_after == index:
                 raise ClaudeError('scripted failure')
             yield piece
