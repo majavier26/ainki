@@ -67,9 +67,24 @@ Don't add a dependency that isn't in the story's spec without asking first.
 - Use `127.0.0.1`, not `localhost`. On Windows, `localhost` can resolve to IPv6 and miss the server.
 - `crypto.randomUUID()` exists only on HTTPS or `localhost`. When the app is opened from a phone over the LAN (`http://192.168…`), use the `uuid` package instead.
 
+## Branches
+
+The repo follows gitflow.
+
+| Branch | What it holds |
+| --- | --- |
+| `main` | Releases only. Nothing is committed or merged here except a release. |
+| `dev` | The integration branch. Every finished story is merged here. |
+| `feature/<story-name>` | One branch per story, made from `dev`. The name is the story's title in kebab case, like `feature/free-chat`. |
+
+- Start each story on a new feature branch made from the latest `dev`. Never commit straight to `dev` or `main`.
+- Commits on a feature branch keep the sub-task key prefix (`LOCAL-0601 …`).
+- A finished story goes into `dev` with a merge commit (`--no-ff`), only after its checks pass. Then delete its feature branch, locally and on GitHub.
+- Work that isn't a story, such as a docs or tooling change, also gets its own short-lived branch made from `dev`.
+
 ## How to work in this repo
 
-1. Read `CLAUDE.md`, the sprint's `README.md` and the story's spec.
+1. Read `CLAUDE.md`, the sprint's `README.md` and the story's spec. Make the story's feature branch from `dev`.
 2. Plan the story first and show the plan before writing code.
 3. Build one sub-task at a time. After each one, run its checks and commit. The commit message starts with the sub-task key, like `LOCAL-0101 Scaffold web/ with Vite, TanStack Router and Mantine`.
 4. If the spec is ambiguous or contradicts this file, stop and ask. Don't guess, and don't widen the scope.
