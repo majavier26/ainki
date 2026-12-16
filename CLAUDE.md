@@ -2,14 +2,13 @@
 
 A web app for learning any language by chatting with Claude, reading the news and reviewing flashcards. Every word in a chat reply or an article can be tapped for its meaning in that sentence and saved as a card. Cards are scheduled with FSRS. One learner for now (Ian), on a phone and a laptop browser.
 
-Specs live in `docs/`. Each sprint has a folder, and each story has one file with its acceptance criteria, sub-tasks and checks. **Read the story's spec before you write code, and build only what it lists.**
+Specs live in `../docs/`, next to this repo and outside it. Each sprint has a folder, and each story has one file with its acceptance criteria, sub-tasks and checks. **Read the story's spec before you write code, and build only what it lists.**
 
 ## Repo
 
 ```
-web/        Vite + React + TypeScript app
+app/        Vite + React + TypeScript app (the specs call it `web/`)
 api/        FastAPI app, Alembic migrations, pytest tests
-docs/       Specs, one folder per sprint
 docker-compose.yml   Postgres for local dev and tests
 ```
 
@@ -19,15 +18,15 @@ Run from the repo root unless noted.
 
 | What | Command |
 | --- | --- |
-| Start Postgres | `docker compose up -d db` |
-| Start web and API together | `npm run dev` (web on http://127.0.0.1:5173, API on http://127.0.0.1:8000, `/api` proxied) |
+| Start Postgres | `docker compose up -d db` (on host port 5433, see below) |
+| Start app and API together | `npm run dev` (app on http://127.0.0.1:5173, API on http://127.0.0.1:8000, `/api` proxied) |
 | Migrate | `cd api && uv run alembic upgrade head` |
 | Seed reference data | `cd api && uv run python -m app.seed` |
 | API tests | `cd api && uv run pytest` |
 | API lint and format | `cd api && uv run ruff check . && uv run ruff format --check .` |
-| Web typecheck | `npm --prefix web run typecheck` |
-| Web lint | `npm --prefix web run lint` |
-| Web tests | `npm --prefix web run test` |
+| App typecheck | `npm --prefix app run typecheck` |
+| App lint | `npm --prefix app run lint` |
+| App tests | `npm --prefix app run test` |
 
 A sub-task is done only when every check above that touches its code passes.
 
@@ -46,11 +45,11 @@ Don't add a dependency that isn't in the story's spec without asking first.
 - Components are arrow functions. **Exception:** in TanStack Router route files, components are `function` declarations, because a `const` component used before its declaration in `createFileRoute(...)` is a bug.
 - No `any`. Watch the overloads that return `any`: `JSON.parse`, `res.json()`, `Object.fromEntries`, `array.reduce`. Parse with Zod instead, and give `map` callbacks explicit return types where inference widens.
 - Use discriminated unions over optional fields: `{ kind: 'idiom', ... } | { kind: 'plain', ... }`, not `isIdiom?: boolean`.
-- **Three layers of types:** Zod schemas in `web/src/api/schemas/` describe the API's JSON exactly (snake_case). Adapters in `web/src/api/adapters/` turn parsed rows into domain types (camelCase) in `web/src/domain/`. Domain code imports nothing from React, Mantine or TanStack.
-- **Server state lives in TanStack Query.** Query keys are built by factories in `web/src/api/keys.ts`. Data that belongs to one language includes the current `userLanguageId` in its key, so switching language refetches by itself. Don't copy query data into `useState`.
+- **Three layers of types:** Zod schemas in `app/src/api/schemas/` describe the API's JSON exactly (snake_case). Adapters in `app/src/api/adapters/` turn parsed rows into domain types (camelCase) in `app/src/domain/`. Domain code imports nothing from React, Mantine or TanStack.
+- **Server state lives in TanStack Query.** Query keys are built by factories in `app/src/api/keys.ts`. Data that belongs to one language includes the current `userLanguageId` in its key, so switching language refetches by itself. Don't copy query data into `useState`.
 - **Pages follow five layers:** Page (route, loader, params) → Skeleton (loading state) → View (lays out panels) → Panel (one feature, owns its query) → dumb leaves (props only). No god pages.
 - Never sort a cached array in place. Use `toSorted()`.
-- Don't edit `web/src/routeTree.gen.ts`: the router plugin writes it.
+- Don't edit `app/src/routeTree.gen.ts`: the router plugin writes it.
 
 ## Python conventions
 
@@ -64,7 +63,7 @@ Don't add a dependency that isn't in the story's spec without asking first.
 ## Text and data rules
 
 - Store text in NFC. Character positions inside a sentence are UTF-16 code units, the same units JavaScript's `text.slice()` uses, so the browser can cut words out of the text directly.
-- `ANTHROPIC_API_KEY` and every other secret live only in `api/.env`. Never in `web/`, and never behind a `VITE_` prefix: Vite inlines those into the bundle.
+- `ANTHROPIC_API_KEY` and every other secret live only in `api/.env`. Never in `app/`, and never behind a `VITE_` prefix: Vite inlines those into the bundle.
 - Use `127.0.0.1`, not `localhost`. On Windows, `localhost` can resolve to IPv6 and miss the server.
 - `crypto.randomUUID()` exists only on HTTPS or `localhost`. When the app is opened from a phone over the LAN (`http://192.168…`), use the `uuid` package instead.
 
@@ -76,4 +75,4 @@ Don't add a dependency that isn't in the story's spec without asking first.
 4. If the spec is ambiguous or contradicts this file, stop and ask. Don't guess, and don't widen the scope.
 5. At the end of a story, go through its **Done when** list and say what passed and what didn't.
 
-Dev environment: Windows with Docker Desktop and VS Code. Commands run natively on Windows (PowerShell or Git Bash) with the Windows installs of Node 22, uv and Docker, not inside WSL. Keep scripts shell-neutral (no POSIX-only syntax in npm scripts), and keep files LF (`.gitattributes`). CI runs on Linux, which catches anything that only works on Windows.
+Dev environment: Windows with Docker Desktop and VS Code. Commands run natively on Windows (PowerShell or Git Bash) with the Windows installs of Node 22, uv and Docker, not inside WSL. Keep scripts shell-neutral (no POSIX-only syntax in npm scripts), and keep files LF (`.gitattributes`). CI runs on Linux, which catches anything that only works on Windows. A Windows Postgres 18 service holds port 5432 on the dev PC, so Docker Postgres is published on `127.0.0.1:5433` (CI uses its own service on 5432).

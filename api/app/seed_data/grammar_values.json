@@ -1,0 +1,16 @@
+[
+  { "language_code": "es", "feature": "Gender", "ud_value": "Masc", "label": "Masculine", "hint": "el", "sort_order": 1 },
+  { "language_code": "es", "feature": "Gender", "ud_value": "Fem", "label": "Feminine", "hint": "la", "sort_order": 2 },
+  { "language_code": "tr", "feature": "Case", "ud_value": "Nom", "label": "Nominative", "hint": null, "sort_order": 1 },
+  { "language_code": "tr", "feature": "Case", "ud_value": "Acc", "label": "Accusative", "hint": "-(y)ı / -(y)i / -(y)u / -(y)ü", "sort_order": 2 },
+  { "language_code": "tr", "feature": "Case", "ud_value": "Dat", "label": "Dative", "hint": "-(y)a / -(y)e: to", "sort_order": 3 },
+  { "language_code": "tr", "feature": "Case", "ud_value": "Gen", "label": "Genitive", "hint": "-(n)ın / -(n)in: of", "sort_order": 4 },
+  { "language_code": "tr", "feature": "Case", "ud_value": "Abl", "label": "Ablative", "hint": "-den / -dan: from", "sort_order": 5 },
+  { "language_code": "tr", "feature": "Case", "ud_value": "Loc", "label": "Locative", "hint": "-de / -da: at, in", "sort_order": 6 },
+  { "language_code": "tr", "feature": "Case", "ud_value": "Ins", "label": "Instrumental", "hint": "-(y)la / -(y)le: with", "sort_order": 7 },
+  { "language_code": "tr", "feature": "Number", "ud_value": "Sing", "label": "Singular", "hint": null, "sort_order": 1 },
+  { "language_code": "tr", "feature": "Number", "ud_value": "Plur", "label": "Plural", "hint": "-ler / -lar", "sort_order": 2 },
+  { "language_code": "ja", "feature": "Polarity", "ud_value": "Neg", "label": "Negative", "hint": "ない", "sort_order": 1 },
+  { "language_code": "ja", "feature": "Form", "ud_value": "Cont", "label": "Continuative (連用形)", "hint": "食べ, たく", "sort_order": 2, "provisional": true },
+  { "language_code": "ja", "feature": "Form", "ud_value": "Te", "label": "Te-form (て形)", "hint": "食べて", "sort_order": 3, "provisional": true }
+]

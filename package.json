@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n app,api -c blue,magenta \"npm:dev:app\" \"npm:dev:api\"",
+    "dev:app": "npm --prefix app run dev",
+    "dev:api": "cd api && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000"
+  },
+  "devDependencies": { "concurrently": "^9" }
+}

@@ -1,0 +1,25 @@
+$app-width: 30rem;
+
+.screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--ground);
+}
+
+.card {
+  width: 100%;
+  max-width: $app-width;
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: var(--bg);
+  box-shadow: 0 10px 30px light-dark(rgba(91, 75, 216, 0.1), rgba(0, 0, 0, 0.35));
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+}

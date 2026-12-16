@@ -1,0 +1,51 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.panel {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.heading {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.current {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.level {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--lav);
+  color: var(--lavink);
+  font-size: 13px;
+  font-weight: 700;
+}

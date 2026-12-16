@@ -1,0 +1,34 @@
+/* The app's palette, from the prototype. light-dark() follows color-scheme, which follows
+   Mantine's scheme (set below), not only the device. */
+:root {
+  --ground: light-dark(#e3dffd, #0d0b1c); /* behind the app column on wide screens */
+  --bg: light-dark(#fbfaff, #15132a); /* page */
+  --card: light-dark(#ffffff, #211e3d); /* cards, sheets */
+  --ink: light-dark(#1d1b33, #ecebff); /* text */
+  --muted: light-dark(#5f5d78, #aeabcf); /* secondary text */
+  --line: light-dark(#e6e3fb, #363160); /* borders */
+  --lav: light-dark(#ece9fe, #2c2753); /* selected and soft fills */
+  --lav2: light-dark(#f3f1fe, #25213f); /* subtle fills */
+  --lavink: light-dark(#2a1f80, #d9d3ff); /* text on lavender */
+  --pri: light-dark(#6c5ce7, #6c5ce7); /* primary */
+  --priink: light-dark(#4a3bc4, #b9b0ff); /* primary text and links */
+  --peach: light-dark(#fff1e4, #3a2614); /* roleplay tint */
+  --peachink: light-dark(#2c1600, #ffd9b3); /* text on peach, and on orange badges */
+  --orange: light-dark(#ff9c45, #ff9c45); /* count badges */
+  --pink: light-dark(#ffe3ea, #3d1622); /* news tint */
+  --pinkink: light-dark(#5c0a22, #ffc4d3); /* text on pink */
+  --red: light-dark(#c92a55, #ff8aa8); /* errors */
+}
+
+:root[data-mantine-color-scheme='light'] {
+  color-scheme: light;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+}
