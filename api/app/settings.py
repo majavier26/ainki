@@ -18,8 +18,10 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     # Comma-separated emails that may create an account
     allowed_emails: str = ''
-    # Optional until Sprint 1
+    # Claude API key, used only by the API. Chat answers 503 without it
     anthropic_api_key: str | None = None
+    # The model each job uses (Q4). claude-sonnet-5-5 is the stronger choice for chat
+    chat_model: str = 'claude-haiku-5-5'
 
     @property
     def allowed_email_set(self) -> frozenset[str]:

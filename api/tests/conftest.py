@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
@@ -9,10 +10,12 @@ from sqlalchemy import Connection, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db import get_session
+from app.claude import get_claude
+from app.db import get_session, get_session_factory
 from app.main import create_app
 from app.seed import seed
 from app.settings import Settings, get_settings
+from tests.fakes import FakeClaude
 
 API_DIR = Path(__file__).resolve().parent.parent
 
@@ -69,18 +72,37 @@ def settings() -> Settings:
             'session_secret': 'test-secret-that-is-at-least-32-characters',
             'allowed_emails': f'{ALLOWED_EMAIL}, {OTHER_ALLOWED_EMAIL.upper()}',
             'cookie_secure': False,
+            # Pinned, so a CHAT_MODEL in api/.env can't change what tests expect
+            'chat_model': 'claude-haiku-5-5',
+            # No real key in tests, even if api/.env has one
+            'anthropic_api_key': None,
         }
     )
 
 
 @pytest.fixture
-async def client(session: AsyncSession, settings: Settings) -> AsyncIterator[AsyncClient]:
+def claude() -> FakeClaude:
+    return FakeClaude()
+
+
+@pytest.fixture
+async def client(
+    session: AsyncSession, settings: Settings, claude: FakeClaude
+) -> AsyncIterator[AsyncClient]:
     app = create_app(settings)
 
     async def override_get_session() -> AsyncIterator[AsyncSession]:
         yield session
 
+    # Work that outlives the request saves through the test's session too, so the rollback
+    # at the end of the test undoes it
+    @asynccontextmanager
+    async def test_session() -> AsyncIterator[AsyncSession]:
+        yield session
+
     app.dependency_overrides[get_session] = override_get_session
+    app.dependency_overrides[get_session_factory] = lambda: test_session
     app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[get_claude] = lambda: claude
     async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as client:
         yield client

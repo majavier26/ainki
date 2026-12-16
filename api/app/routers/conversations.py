@@ -1,17 +1,29 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import select, true
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
+from sqlalchemy import func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import CurrentUser, Session
+from app.chat import NEW_CHAT_TITLE, recent_history, reply_events, title_from
+from app.claude import ClaudeDep
+from app.db import SessionFactory, get_session_factory
 from app.me import CurrentUserLanguage
-from app.models import Conversation, Message, User, UserLanguage
-from app.schemas.conversations import ConversationSummary, LastMessage, MessageOut, Thread
+from app.models import Conversation, Language, Message, User, UserLanguage
+from app.models.enums import MessageRole
+from app.prompts.chat import chat_system_prompt
+from app.schemas.conversations import (
+    ConversationSummary,
+    LastMessage,
+    MessageOut,
+    SendMessage,
+    Thread,
+)
+from app.settings import Settings, get_settings
 
 router = APIRouter(prefix='/conversations', tags=['conversations'])
-
-NEW_CHAT_TITLE = 'New chat'
 
 
 async def owned_conversation(
@@ -93,4 +105,52 @@ async def get_thread(conversation_id: UUID, user: CurrentUser, session: Session)
         messages=[
             MessageOut(id=m.id, role=m.role, body=m.body, created_at=m.created_at) for m in messages
         ],
+    )
+
+
+@router.post(
+    '/{conversation_id}/messages',
+    response_class=StreamingResponse,
+    responses={200: {'content': {'text/event-stream': {}}}},
+)
+async def send_message(
+    conversation_id: UUID,
+    body: SendMessage,
+    user: CurrentUser,
+    session: Session,
+    claude: ClaudeDep,
+    session_factory: Annotated[SessionFactory, Depends(get_session_factory)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> StreamingResponse:
+    conversation = await owned_conversation(session, user, conversation_id)
+    user_language = await session.get(UserLanguage, conversation.user_language_id)
+    assert user_language is not None  # owned_conversation joined it
+    language = await session.get(Language, user_language.language_code)
+    assert language is not None
+
+    # Your message is saved before Claude is called
+    session.add(
+        Message(
+            id=body.id,
+            conversation_id=conversation.id,
+            role=MessageRole.learner,
+            body=body.body,
+        )
+    )
+    if conversation.title == NEW_CHAT_TITLE:
+        conversation.title = title_from(body.body)
+    conversation.updated_at = func.clock_timestamp()
+    await session.commit()
+
+    history = await recent_history(session, conversation.id)
+    events = reply_events(
+        claude=claude,
+        session_factory=session_factory,
+        conversation_id=conversation.id,
+        system=chat_system_prompt(language.name, user_language.level),
+        history=history,
+        model=settings.chat_model,
+    )
+    return StreamingResponse(
+        events, media_type='text/event-stream', headers={'Cache-Control': 'no-cache'}
     )

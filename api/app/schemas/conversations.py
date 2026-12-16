@@ -1,7 +1,9 @@
+import unicodedata
 from datetime import datetime
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 
 from app.models.enums import MessageRole
 
@@ -30,3 +32,18 @@ class Thread(BaseModel):
     id: UUID
     title: str
     messages: list[MessageOut]
+
+
+MessageBody = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=4000),
+    # Stored in NFC, as the database requires
+    AfterValidator(lambda s: unicodedata.normalize('NFC', s)),
+]
+
+
+class SendMessage(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    id: UUID  # made by the browser, so a double tap or a Retry can't save it twice
+    body: MessageBody
