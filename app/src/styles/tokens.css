@@ -1,31 +1,56 @@
-/* The app's palette, from the prototype. light-dark() follows color-scheme, which follows
-   Mantine's scheme (set below), not only the device. */
-:root {
-  --ground: light-dark(#e3dffd, #0d0b1c); /* behind the app column on wide screens */
-  --bg: light-dark(#fbfaff, #15132a); /* page */
-  --card: light-dark(#ffffff, #211e3d); /* cards, sheets */
-  --ink: light-dark(#1d1b33, #ecebff); /* text */
-  --muted: light-dark(#5f5d78, #aeabcf); /* secondary text */
-  --line: light-dark(#e6e3fb, #363160); /* borders */
-  --lav: light-dark(#ece9fe, #2c2753); /* selected and soft fills */
-  --lav2: light-dark(#f3f1fe, #25213f); /* subtle fills */
-  --lavink: light-dark(#2a1f80, #d9d3ff); /* text on lavender */
-  --pri: light-dark(#6c5ce7, #6c5ce7); /* primary */
-  --priink: light-dark(#4a3bc4, #b9b0ff); /* primary text and links */
-  --peach: light-dark(#fff1e4, #3a2614); /* roleplay tint */
-  --peachink: light-dark(#2c1600, #ffd9b3); /* text on peach, and on orange badges */
-  --orange: light-dark(#ff9c45, #ff9c45); /* count badges */
-  --pink: light-dark(#ffe3ea, #3d1622); /* news tint */
-  --pinkink: light-dark(#5c0a22, #ffc4d3); /* text on pink */
-  --red: light-dark(#c92a55, #ff8aa8); /* errors */
-}
+/* The app's palette, from the prototype. It follows Mantine's scheme attribute, so our colours
+   and Mantine's own (inputs, alerts, menus) always switch together.
 
+   Don't write light-dark() on :root here: postcss-preset-mantine rewrites it into
+   `[data-mantine-color-scheme=dark] :root`, which never matches, and the palette would stay
+   light while Mantine's parts turn dark. In a component's class it's fine. */
+:root,
 :root[data-mantine-color-scheme='light'] {
   color-scheme: light;
+  --ground: #e3dffd; /* behind the app column on wide screens */
+  --bg: #fbfaff; /* page */
+  --card: #ffffff; /* cards, sheets */
+  --ink: #1d1b33; /* text */
+  --muted: #5f5d78; /* secondary text */
+  --line: #e6e3fb; /* borders */
+  --lav: #ece9fe; /* selected and soft fills */
+  --lav2: #f3f1fe; /* subtle fills */
+  --lavink: #2a1f80; /* text on lavender */
+  --pri: #6c5ce7; /* primary */
+  --priink: #4a3bc4; /* primary text and links */
+  --peach: #fff1e4; /* roleplay tint */
+  --peachink: #2c1600; /* text on peach, and on orange badges */
+  --orange: #ff9c45; /* count badges */
+  --pink: #ffe3ea; /* news tint */
+  --pinkink: #5c0a22; /* text on pink */
+  --red: #c92a55; /* errors */
 }
 
 :root[data-mantine-color-scheme='dark'] {
   color-scheme: dark;
+  --ground: #0d0b1c;
+  --bg: #15132a;
+  --card: #211e3d;
+  --ink: #ecebff;
+  --muted: #aeabcf;
+  --line: #363160;
+  --lav: #2c2753;
+  --lav2: #25213f;
+  --lavink: #d9d3ff;
+  --pri: #6c5ce7;
+  --priink: #b9b0ff;
+  --peach: #3a2614;
+  --peachink: #ffd9b3;
+  --orange: #ff9c45;
+  --pink: #3d1622;
+  --pinkink: #ffc4d3;
+  --red: #ff8aa8;
+}
+
+/* Mantine's errors in our red, which reads better on its pale fills than Mantine's own */
+:root[data-mantine-color-scheme] {
+  --mantine-color-error: var(--red);
+  --mantine-color-red-light-color: var(--red);
 }
 
 body {
