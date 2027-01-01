@@ -16,6 +16,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import SessionFactory
+from app.form_evidence import FormEvidence, log_form_evidence
 from app.gloss.grouping import utf16_offset
 from app.gloss.tagging import TagError, Tagger, Token, local_tagger_for
 from app.grammar_points import ensure_grammar_point, mistake_type_id
@@ -391,7 +392,7 @@ async def _correct(
     if _collapsed(better) == _collapsed(learner.body):
         raise CorrectionRuleError('the changes leave the message as it was')
     forms = await form_changes(placed, words, better, tagger)
-    await _save(
+    saved = await _save(
         session,
         message_id=message_id,
         body=learner.body,
@@ -402,6 +403,23 @@ async def _correct(
         language_code=learner.language_code,
         model=settings.correction_model,
     )
+    if saved:
+        await log_form_evidence(
+            session,
+            user_language_id=learner.user_language_id,
+            message_id=message_id,
+            language_code=learner.language_code,
+            evidence=[
+                FormEvidence(
+                    lemma=form.lemma,
+                    upos=form.upos,
+                    wrote=placed[position].original,
+                    needed=placed[position].change.replacement,
+                    feats=form.feats,
+                )
+                for position, form in sorted(forms.items())
+            ],
+        )
 
 
 async def offered_topics(
@@ -471,8 +489,9 @@ async def _save(
     request: CorrectionRequest,
     language_code: str,
     model: str,
-) -> None:
-    """The correction, its items and any grammar point they add, in one transaction."""
+) -> bool:
+    """The correction, its items and any grammar point they add, in one transaction. False when
+    another run saved it first."""
     inserted = await session.scalar(
         insert(Correction)
         .values(
@@ -486,7 +505,7 @@ async def _save(
     )
     if inserted is None:
         await session.rollback()
-        return  # another run saved it first
+        return False
     for position, item in enumerate(placed):
         change = item.change
         session.add(
@@ -509,6 +528,7 @@ async def _save(
             )
         )
     await session.commit()
+    return True
 
 
 async def _grammar_point(
