@@ -1,3 +1,4 @@
+import type { Correction } from './correction'
 import type { Sentence } from './sentence'
 
 export type MessageRole = 'learner' | 'partner'
@@ -34,13 +35,20 @@ export type Gloss =
   | { status: 'failed' }
   | { status: 'done'; sentences: Sentence[]; newTerms: NewTerm[] }
 
-export type Message = {
+type MessageBase = {
   id: string
-  role: MessageRole
   body: string
   sentAt: Date
   gloss: Gloss
 }
+
+/** One of my messages, with its correction when it wasn't already natural (S1-04) */
+export type LearnerMessage = MessageBase & { role: 'learner'; correction: Correction | null }
+
+/** A reply. Partner messages are never corrected */
+export type PartnerMessage = MessageBase & { role: 'partner' }
+
+export type Message = LearnerMessage | PartnerMessage
 
 /** A meaning a glossed word or idiom uses, for its bubble */
 export type Sense = {

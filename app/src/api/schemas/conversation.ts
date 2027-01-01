@@ -31,6 +31,35 @@ export const newTermSchema = z.strictObject({
   gloss: z.string(),
 })
 
+// A correction of one of my messages (S1-04). Positions are UTF-16 units
+export const correctionItemSchema = z.strictObject({
+  operation: z.enum(['missing', 'unnecessary', 'replaced']),
+  start: z.int(),
+  end: z.int(),
+  better_start: z.int(),
+  better_end: z.int(),
+  original: z.string(),
+  replacement: z.string(),
+  mistake_type: z.enum([
+    'form',
+    'agreement',
+    'word_choice',
+    'function_word',
+    'order',
+    'spelling',
+    'naturalness',
+  ]),
+  topic: z.string().optional(),
+  rule: z.string().optional(),
+  note: z.string(),
+})
+
+export const correctionSchema = z.strictObject({
+  better: z.string(),
+  items: z.array(correctionItemSchema),
+  explained: z.boolean(),
+})
+
 export const messageSchema = z.strictObject({
   id: z.uuid(),
   role: messageRoleSchema,
@@ -40,6 +69,8 @@ export const messageSchema = z.strictObject({
   gloss_status: glossStatusSchema.optional(),
   sentences: z.array(sentenceRowSchema).optional(),
   new_terms: z.array(newTermSchema).optional(),
+  // Learner messages that weren't already natural (S1-04)
+  correction: correctionSchema.optional(),
 })
 
 // A meaning the thread's sentences point at, for the gloss bubble (S1-03)
@@ -64,5 +95,6 @@ export const threadSchema = z.strictObject({
 })
 
 export type MessageRow = z.infer<typeof messageSchema>
+export type CorrectionRow = z.infer<typeof correctionSchema>
 export type SenseRow = z.infer<typeof senseSchema>
 export type ThreadRow = z.infer<typeof threadSchema>

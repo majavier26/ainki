@@ -77,6 +77,7 @@ export const MessageList = ({
           view={view}
           translated={translated.has(message.id)}
           onToggleTranslation={toggleTranslation}
+          onExplain={() => {}}
         />
       ))}
       {replyText !== null && <ReplyBubble text={replyText} lang={lang} />}
