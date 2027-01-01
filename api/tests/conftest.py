@@ -80,6 +80,7 @@ def settings() -> Settings:
             'cookie_secure': False,
             # Pinned, so a CHAT_MODEL in api/.env can't change what tests expect
             'chat_model': 'claude-haiku-5-5',
+            'gloss_model': 'claude-haiku-5-5',
             # No real key in tests, even if api/.env has one
             'anthropic_api_key': None,
             'openai_api_key': None,

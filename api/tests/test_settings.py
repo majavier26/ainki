@@ -25,5 +25,12 @@ def test_openai_with_a_claude_model_is_refused() -> None:
 
 
 def test_openai_with_an_openai_model_is_accepted() -> None:
-    settings = settings_with(ai_provider='openai', chat_model='gpt-test-mini')
+    settings = settings_with(
+        ai_provider='openai', chat_model='gpt-test-mini', gloss_model='gpt-test-mini'
+    )
     assert settings.ai_provider == 'openai'
+
+
+def test_openai_with_a_claude_gloss_model_is_refused() -> None:
+    with pytest.raises(ValidationError, match='GLOSS_MODEL is a Claude model'):
+        settings_with(ai_provider='openai', chat_model='gpt-test-mini')
