@@ -34,6 +34,7 @@ const threadRow = (messages: MessageRow[], replying = false): ThreadRow => ({
   id: CHAT_ID,
   title: 'Hola',
   messages,
+  senses: [],
   replying,
 })
 

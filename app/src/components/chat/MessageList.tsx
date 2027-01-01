@@ -1,13 +1,16 @@
 import { Button } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { useLayoutEffect, useRef } from 'react'
-import type { Message } from '../../domain/conversation'
+import type { Message, Sense } from '../../domain/conversation'
 import classes from './Chat.module.css'
 import { MessageBubble } from './MessageBubble'
 import { ReplyBubble } from './ReplyBubble'
+import { useGlossBubble } from './useGlossBubble'
 
 type Props = {
   messages: Message[]
+  /** The meanings the glossed replies use, for their bubbles */
+  senses: ReadonlyMap<number, Sense>
   /** The reply being written: its text so far, '' for dots, null for no bubble */
   replyText: string | null
   /** My last message, when Retry should show under it */
@@ -23,6 +26,7 @@ const NEAR_BOTTOM_PX = 48
 
 export const MessageList = ({
   messages,
+  senses,
   replyText,
   retryable,
   error,
@@ -31,6 +35,8 @@ export const MessageList = ({
   languageName,
 }: Props) => {
   const scroller = useRef<HTMLDivElement>(null)
+  // One gloss bubble for the whole thread
+  const bubble = useGlossBubble()
   // Follows new text unless I've scrolled up to read. True on open, so it starts at the bottom
   const stuck = useRef(true)
 
@@ -50,7 +56,13 @@ export const MessageList = ({
         <p className={classes.start}>Write anything in {languageName} to start.</p>
       )}
       {messages.map((message) => (
-        <MessageBubble key={message.id} message={message} lang={lang} />
+        <MessageBubble
+          key={message.id}
+          message={message}
+          lang={lang}
+          senses={senses}
+          bubble={bubble}
+        />
       ))}
       {replyText !== null && <ReplyBubble text={replyText} lang={lang} />}
       {retryable && (

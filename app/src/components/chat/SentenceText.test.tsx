@@ -1,28 +1,46 @@
 import { MantineProvider } from '@mantine/core'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import type { Message } from '../../domain/conversation'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Message, Sense } from '../../domain/conversation'
 import type { Group, Sentence, Word } from '../../domain/sentence'
 import { MessageBubble } from './MessageBubble'
 import { SentenceText } from './SentenceText'
+import { HOVER_CLOSE_MS, useGlossBubble } from './useGlossBubble'
 
-const word = (start: number, end: number): Word => ({
+const word = (start: number, end: number, gloss = '', senseId: number | null = null): Word => ({
   start,
   end,
-  gloss: '',
+  gloss,
   lexemeId: null,
-  senseId: null,
+  senseId,
   reading: null,
   feats: {},
   morphs: [],
 })
 
-const group = (id: string, ...words: Word[]): Group => ({
+const plain = (id: string, gloss: string, ...words: Word[]): Group => ({
   kind: 'plain',
   id,
-  gloss: '',
+  gloss,
   feats: {},
   words,
+})
+
+const sense = (
+  id: number,
+  lemma: string,
+  glosses: string[],
+  extra: Partial<Sense> = {},
+): Sense => ({
+  id,
+  lexemeId: id * 10,
+  lemma,
+  upos: 'VERB',
+  nounClassHint: null,
+  reading: null,
+  literal: null,
+  glosses,
+  ...extra,
 })
 
 // Le echo mucho de menos.
@@ -31,52 +49,221 @@ const idiom: Sentence = {
   text: 'Le echo mucho de menos.',
   translation: 'I miss him a lot.',
   groups: [
-    group('s1', word(0, 2)),
-    group('s2', word(3, 7), word(14, 16), word(17, 22)),
-    group('s3', word(8, 13)),
+    plain('s1', 'him', word(0, 2, 'him')),
+    {
+      kind: 'idiom',
+      id: 's2',
+      lexemeId: 900,
+      senseId: 90,
+      gloss: 'miss',
+      feats: {},
+      words: [word(3, 7, 'throw'), word(14, 16, 'of'), word(17, 22, 'less')],
+    },
+    plain('s3', 'a lot', word(8, 13, 'a lot')),
   ],
 }
 
+// No intentes sacarlo tú.
+const intentes: Sentence = {
+  id: 2,
+  text: 'No intentes sacarlo tú.',
+  translation: "Don't try to take it out yourself.",
+  groups: [
+    plain('s1', "don't try", word(0, 2, 'not', 1), word(3, 11, 'you try', 2)),
+    plain('s2', 'to take it out yourself', word(12, 19, 'take it out', 3), word(20, 22, 'you', 4)),
+  ],
+}
+
+// Eso es muy serio. es, muy and serio are three groups (S1-02)
+const serio: Sentence = {
+  id: 3,
+  text: 'Eso es muy serio.',
+  translation: "That's very serious.",
+  groups: [
+    plain('s1', 'that', word(0, 3, 'that')),
+    plain('s2', 'is', word(4, 6, 'is')),
+    plain('s3', 'very', word(7, 10, 'very')),
+    plain('s4', 'serious', word(11, 16, 'serious', 5)),
+  ],
+}
+
+const senses = new Map<number, Sense>([
+  [2, sense(2, 'intentar', ['try'])],
+  [5, sense(5, 'serio', ['serious', 'grave', 'Serious'], { upos: 'ADJ' })],
+  [90, sense(90, 'echar de menos', ['miss', 'long for'], { upos: 'VERB' })],
+])
+
+const Thread = ({ sentences }: { sentences: Sentence[] }) => {
+  const bubble = useGlossBubble()
+  return (
+    <>
+      {sentences.map((s) => (
+        <p key={s.id}>
+          <SentenceText sentence={s} senses={senses} bubble={bubble} />
+        </p>
+      ))}
+      <button type="button">outside</button>
+    </>
+  )
+}
+
 const renderIn = (ui: React.ReactNode) => render(<MantineProvider>{ui}</MantineProvider>)
+const renderThread = (...sentences: Sentence[]) => renderIn(<Thread sentences={sentences} />)
+const wordButton = (name: string) => screen.getByRole('button', { name })
+const mouse = { pointerType: 'mouse' }
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('SentenceText', () => {
   it('renders every word as a button and keeps the text around them', () => {
-    renderIn(<SentenceText sentence={idiom} />)
+    renderThread(idiom)
 
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    expect(screen.getAllByRole('button', { name: /^(?!outside)/ }).map((b) => b.textContent)).toEqual([
       'Le', 'echo', 'mucho', 'de', 'menos',
     ]) // prettier-ignore
     expect(document.body.textContent).toContain('Le echo mucho de menos.')
   })
 
   it('focusing a word highlights every word of its group, even a split one', () => {
-    renderIn(<SentenceText sentence={idiom} />)
+    renderThread(idiom)
 
-    fireEvent.focus(screen.getByRole('button', { name: 'echo' }))
+    fireEvent.focus(wordButton('echo'))
 
-    expect(screen.getByRole('button', { name: 'menos' })).toHaveAttribute('data-active')
-    expect(screen.getByRole('button', { name: 'de' })).toHaveAttribute('data-active')
-    expect(screen.getByRole('button', { name: 'mucho' })).not.toHaveAttribute('data-active')
+    expect(wordButton('menos')).toHaveAttribute('data-active')
+    expect(wordButton('de')).toHaveAttribute('data-active')
+    expect(wordButton('mucho')).not.toHaveAttribute('data-active')
   })
 
   it('the words of one group share a tone, and neighbouring groups differ', () => {
-    renderIn(<SentenceText sentence={idiom} />)
-    const tone = (name: string) => screen.getByRole('button', { name }).className
+    renderThread(idiom)
+    const tone = (name: string) => wordButton(name).className
 
     expect(tone('echo')).toBe(tone('menos'))
     expect(tone('echo')).not.toBe(tone('mucho'))
     expect(tone('Le')).not.toBe(tone('echo'))
   })
+})
 
-  it('tapping a word reports its group and word', () => {
-    const onWordTap = vi.fn()
-    renderIn(<SentenceText sentence={idiom} onWordTap={onWordTap} />)
+describe('The gloss bubble', () => {
+  it("shows the group's meaning, then the base form, then the meaning's glosses", async () => {
+    renderThread(intentes)
 
-    fireEvent.click(screen.getByRole('button', { name: 'menos' }))
+    fireEvent.click(wordButton('intentes'))
 
-    expect(onWordTap).toHaveBeenCalledWith(
-      expect.objectContaining({ groupId: 's2', word: idiom.groups[1]?.words[2] }),
-    )
+    const dialog = await screen.findByRole('dialog')
+    expect([...dialog.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+      "don't try",
+      'intentar',
+      'try',
+    ])
+  })
+
+  it('shows only the tapped group, and leaves out glosses that repeat the meaning', async () => {
+    renderThread(serio)
+
+    fireEvent.click(wordButton('serio'))
+
+    const dialog = await screen.findByRole('dialog')
+    expect([...dialog.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+      'serious',
+      'serio',
+      'grave',
+    ])
+    expect(dialog).not.toHaveTextContent('very')
+  })
+
+  it("an idiom shows its meaning, its literal reading, and the idiom's base form", async () => {
+    renderThread(idiom)
+
+    fireEvent.click(wordButton('menos'))
+
+    const dialog = await screen.findByRole('dialog')
+    expect([...dialog.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+      'miss',
+      'throw of less',
+      'echar de menos',
+      'long for',
+    ])
+  })
+
+  it('a word whose meaning is unknown shows only its group meaning', async () => {
+    renderThread(serio)
+
+    fireEvent.click(wordButton('Eso'))
+
+    const dialog = await screen.findByRole('dialog')
+    expect([...dialog.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['that'])
+  })
+
+  it('Escape closes it, and tapping the word again closes it', async () => {
+    renderThread(serio)
+
+    fireEvent.click(wordButton('serio'))
+    await screen.findByRole('dialog')
+    fireEvent.keyDown(wordButton('serio'), { key: 'Escape' })
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    fireEvent.click(wordButton('serio'))
+    await screen.findByRole('dialog')
+    fireEvent.click(wordButton('serio'))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('one bubble is open at a time: tapping another word moves it', async () => {
+    renderThread(serio, intentes)
+
+    fireEvent.click(wordButton('serio'))
+    await screen.findByRole('dialog')
+    fireEvent.click(wordButton('intentes'))
+
+    await vi.waitFor(() => expect(screen.getByRole('dialog')).toHaveTextContent("don't try"))
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+  })
+
+  it('a mouse on a word opens its bubble at once, and leaving closes it', async () => {
+    renderThread(serio)
+
+    fireEvent.pointerEnter(wordButton('serio'), mouse)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('serious')
+
+    fireEvent.pointerLeave(wordButton('serio'), mouse)
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('moving from the word into the bubble keeps it open', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderThread(serio)
+
+    fireEvent.pointerEnter(wordButton('serio'), mouse)
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.pointerLeave(wordButton('serio'), mouse)
+    fireEvent.pointerEnter(dialog, mouse)
+    act(() => vi.advanceTimersByTime(HOVER_CLOSE_MS * 2))
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('a clicked bubble stays pinned while the mouse moves over other words', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderThread(serio)
+
+    fireEvent.click(wordButton('serio'))
+    await screen.findByRole('dialog')
+    fireEvent.pointerLeave(wordButton('serio'), mouse)
+    fireEvent.pointerEnter(wordButton('muy'), mouse)
+    act(() => vi.advanceTimersByTime(HOVER_CLOSE_MS * 2))
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('serious')
+  })
+
+  it('touch never opens a bubble by hovering', () => {
+    renderThread(serio)
+
+    fireEvent.pointerEnter(wordButton('serio'), { pointerType: 'touch' })
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
 
@@ -89,8 +276,12 @@ describe('MessageBubble', () => {
     gloss,
   })
 
+  const Bubble = ({ message }: { message: Message }) => (
+    <MessageBubble message={message} lang="es" senses={senses} bubble={useGlossBubble()} />
+  )
+
   it.each([['pending' as const], ['failed' as const]])('a %s reply is plain text', (status) => {
-    renderIn(<MessageBubble message={reply({ status })} lang="es" />)
+    renderIn(<Bubble message={reply({ status })} />)
 
     expect(screen.getByText('Le echo mucho de menos.')).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
@@ -98,12 +289,7 @@ describe('MessageBubble', () => {
   })
 
   it('a glossed reply is underlined word by word', () => {
-    renderIn(
-      <MessageBubble
-        message={reply({ status: 'done', sentences: [idiom], newTerms: [] })}
-        lang="es"
-      />,
-    )
+    renderIn(<Bubble message={reply({ status: 'done', sentences: [idiom], newTerms: [] })} />)
 
     expect(screen.getAllByRole('button')).toHaveLength(5)
   })

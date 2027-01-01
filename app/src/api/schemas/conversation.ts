@@ -42,13 +42,27 @@ export const messageSchema = z.strictObject({
   new_terms: z.array(newTermSchema).optional(),
 })
 
+// A meaning the thread's sentences point at, for the gloss bubble (S1-03)
+export const senseSchema = z.strictObject({
+  id: z.int(),
+  lexeme_id: z.int(),
+  lemma: z.string(),
+  upos: z.string(),
+  noun_class_hint: z.string().optional(),
+  reading: z.string().optional(),
+  literal: z.string().optional(),
+  glosses: z.array(z.string()),
+})
+
 export const threadSchema = z.strictObject({
   id: z.uuid(),
   title: z.string(),
   messages: z.array(messageSchema),
+  senses: z.array(senseSchema),
   // A reply is being written right now, maybe for a tab that has since closed
   replying: z.boolean(),
 })
 
 export type MessageRow = z.infer<typeof messageSchema>
+export type SenseRow = z.infer<typeof senseSchema>
 export type ThreadRow = z.infer<typeof threadSchema>

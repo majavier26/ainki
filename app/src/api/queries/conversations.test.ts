@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Message, Thread } from '../../domain/conversation'
-import { toMessage } from '../adapters/conversation'
+import { toMessage, toThread } from '../adapters/conversation'
 import { REPLYING_POLL_MS, threadPollInterval } from './conversations'
 
 const message = (gloss: Message['gloss']): Message => ({
@@ -15,6 +15,7 @@ const thread = (messages: Message[], replying = false): Thread => ({
   id: '00000000-0000-4000-8000-00000000c001',
   title: 'Hola',
   messages,
+  senses: new Map(),
   replying,
 })
 
@@ -83,5 +84,36 @@ describe('toMessage', () => {
     expect(gloss.newTerms).toEqual([
       { lexemeId: 3, senseId: 30, sentenceId: 7, label: 'hola', gloss: 'hello' },
     ])
+  })
+})
+
+describe('toThread', () => {
+  it('turns senses into a map by id', () => {
+    const thread = toThread({
+      id: '00000000-0000-4000-8000-00000000c001',
+      title: 'Hola',
+      messages: [],
+      replying: false,
+      senses: [
+        {
+          id: 30,
+          lexeme_id: 3,
+          lemma: 'verdad',
+          upos: 'NOUN',
+          noun_class_hint: 'la',
+          glosses: ['truth'],
+        },
+      ],
+    })
+    expect(thread.senses.get(30)).toEqual({
+      id: 30,
+      lexemeId: 3,
+      lemma: 'verdad',
+      upos: 'NOUN',
+      nounClassHint: 'la',
+      reading: null,
+      literal: null,
+      glosses: ['truth'],
+    })
   })
 })

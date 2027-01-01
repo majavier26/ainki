@@ -23,6 +23,7 @@ export const ThreadPanel = ({ conversationId }: Props) => {
       <ThreadHeader title={thread.title} languageName={name} />
       <MessageList
         messages={thread.messages}
+        senses={thread.senses}
         replyText={shownReply}
         retryable={retryable}
         error={retryable ? error : null}

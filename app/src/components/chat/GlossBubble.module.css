@@ -1,0 +1,41 @@
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  max-width: 260px;
+  text-align: left;
+  white-space: normal;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.meaning {
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.literal {
+  font-size: var(--fs-small);
+  font-style: italic;
+  color: var(--muted);
+}
+
+.baseForm {
+  font-weight: 600;
+  color: var(--lavink);
+}
+
+.reading {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.others {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
