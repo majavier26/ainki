@@ -1,0 +1,143 @@
+/* The app column is phone-width and centred, so the fixed pieces line up with it */
+$app-width: 30rem;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  padding: var(--page-y) var(--page-x) 24px;
+}
+
+.bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: $app-width;
+  margin-inline: auto;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: 0 8px 18px var(--shadow);
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0, 0, 1),
+    visibility 0.22s;
+}
+
+.barTitle {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-bar);
+  font-weight: 800;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fab {
+  position: fixed;
+  /* Above the tab bar, 20px in from the app column's right edge */
+  right: max(20px, calc((100vw - $app-width) / 2 + 20px));
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pri);
+  color: var(--on-tone);
+  box-shadow: 0 12px 28px var(--pri-glow-strong);
+  transform: scale(0.4);
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.16s,
+    visibility 0.26s;
+
+  &:disabled {
+    background: var(--line);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--pri) 45%, transparent);
+    outline-offset: 3px;
+  }
+}
+
+.shown {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* From 1024px: the page keeps to 800px of content, and the bar spans only the main panel,
+   below its top edge, using the offsets Mantine's AppShell sets for the sidebar and column */
+@media (min-width: $desktop) {
+  .page {
+    max-width: calc(800px + 2 * var(--page-x));
+  }
+
+  .bar {
+    top: 13px;
+    right: calc(var(--app-shell-aside-offset, 0px) + 13px);
+    left: calc(var(--app-shell-navbar-offset, 0px) + 13px);
+    gap: 14px;
+    max-width: none;
+    margin-inline: 0;
+    padding: 11px 32px;
+    border-radius: 19px 19px 0 0;
+    background: var(--card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .fab {
+    transition: none;
+  }
+}
+
+.soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.soonBody {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+
+.soonWhen {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--lav2);
+  color: var(--priink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}

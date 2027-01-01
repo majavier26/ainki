@@ -14,12 +14,12 @@ $app-width: 30rem;
   padding: 28px 24px;
   border-radius: 24px;
   background: var(--bg);
-  box-shadow: 0 10px 30px light-dark(rgba(91, 75, 216, 0.1), rgba(0, 0, 0, 0.35));
+  box-shadow: 0 10px 30px var(--shadow-strong);
 }
 
 .title {
   margin: 0 0 20px;
-  font-size: 26px;
+  font-size: var(--fs-title);
   font-weight: 800;
   color: var(--ink);
 }

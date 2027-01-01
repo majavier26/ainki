@@ -1,0 +1,6 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px var(--page-x) 0;
+}

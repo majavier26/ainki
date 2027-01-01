@@ -1,0 +1,12 @@
+/* Below the desktop breakpoint the app is the phone layout: hide the scrollbars, as phones do.
+   Pages still scroll by touch, wheel and keyboard. */
+@media not all and (min-width: $desktop) {
+  html,
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}

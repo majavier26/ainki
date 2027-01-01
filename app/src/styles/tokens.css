@@ -24,6 +24,29 @@
   --pink: #ffe3ea; /* news tint */
   --pinkink: #5c0a22; /* text on pink */
   --red: #c92a55; /* errors */
+  /* Each area's tone: its hero circle, and later its accents. The same in dark, where the white
+     icon on them still reads */
+  --practice: #ff9c45; /* orange */
+  --chats: #6c5ce7; /* purple */
+  --news: #ff5c8d; /* pink */
+  /* Activity squares, from no practice (0) to a lot (4). In dark they darken toward less */
+  --activity-0: #f3f1fe;
+  --activity-1: #cfc9fb;
+  --activity-2: #a99ff7;
+  --activity-3: #8579f1;
+  --activity-4: #5b4bd8;
+  /* Ink on colour, the same in both themes. White on a tone circle or the primary button; dark
+     on the orange count badges, where white fails contrast (2.08:1) and this is 8.26:1 */
+  --on-tone: #ffffff;
+  --on-orange: #2c1600;
+  /* The hero circle's inner shade and highlight, and the primary button's glow */
+  --mark-shade: rgba(29, 27, 51, 0.12);
+  --mark-shine: rgba(255, 255, 255, 0.28);
+  --pri-glow: rgba(108, 92, 231, 0.3);
+  --pri-glow-strong: rgba(108, 92, 231, 0.4);
+  /* Card shadows: lavender in light, black in dark */
+  --shadow: rgba(91, 75, 216, 0.08);
+  --shadow-strong: rgba(91, 75, 216, 0.1);
 }
 
 :root[data-mantine-color-scheme='dark'] {
@@ -45,6 +68,16 @@
   --pink: #3d1622;
   --pinkink: #ffc4d3;
   --red: #ff8aa8;
+  --practice: #ff9c45;
+  --chats: #6c5ce7;
+  --news: #ff5c8d;
+  --activity-0: #25213f;
+  --activity-1: #3b3470;
+  --activity-2: #5446a8;
+  --activity-3: #7a6cec;
+  --activity-4: #b3a9ff;
+  --shadow: rgba(0, 0, 0, 0.3);
+  --shadow-strong: rgba(0, 0, 0, 0.35);
 }
 
 /* Mantine's errors in our red, which reads better on its pale fills than Mantine's own */

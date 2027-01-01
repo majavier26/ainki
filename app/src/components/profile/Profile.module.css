@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 16px;
+  padding: var(--page-y) var(--page-x);
 }
 
 .panel {
@@ -13,7 +13,7 @@
 
 .heading {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: var(--fs-label);
   font-weight: 700;
   color: var(--muted);
 }
@@ -38,7 +38,7 @@
 
 .current {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--fs-label);
 }
 
 .level {
@@ -46,6 +46,12 @@
   border-radius: 8px;
   background: var(--lav);
   color: var(--lavink);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
+}
+
+.note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
 }

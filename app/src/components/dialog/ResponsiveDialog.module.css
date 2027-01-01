@@ -1,0 +1,51 @@
+/*
+ * One Modal at both sizes, so crossing 1024px never swaps it out and what's typed in it stays.
+ * Below 1024px CSS turns it into a bottom sheet; from 1024px it's a centred 384px dialog.
+ */
+.root .inner {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.root .content {
+  flex: 0 0 100%;
+  max-height: 90dvh;
+  border-radius: 19px 19px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.root .header {
+  border-radius: 19px 19px 0 0;
+}
+
+.title {
+  font-size: var(--fs-heading);
+  font-weight: 700;
+}
+
+/* Phone: the main button on top, full width, Cancel under it */
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--mantine-spacing-xs);
+}
+
+@media (min-width: $desktop) {
+  .root .inner {
+    align-items: center;
+    padding: 5dvh 5vw;
+  }
+
+  .root .content {
+    flex: 0 0 384px;
+    max-height: calc(100dvh - 10dvh);
+    border-radius: 19px;
+    padding-bottom: 0;
+  }
+
+  /* Desktop: Cancel and the main button on the right, at their own width */
+  .actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,113 @@
+.hero {
+  display: grid;
+  grid-template-areas:
+    'text mark'
+    'start start';
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 16px;
+}
+
+.text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.line {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+
+/* The coloured circle, with a soft highlight and a shadow along its bottom */
+.mark {
+  grid-area: mark;
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--hero-mark);
+  height: var(--hero-mark);
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--on-tone);
+  box-shadow: inset 0 -5px 0 var(--mark-shade);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 11px;
+    left: 13px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--mark-shine);
+  }
+
+  & svg {
+    position: relative;
+  }
+}
+
+.chats {
+  background: var(--chats);
+}
+
+.news {
+  background: var(--news);
+}
+
+.practice {
+  background: var(--practice);
+}
+
+.start {
+  grid-area: start;
+  width: 100%;
+  min-height: var(--hero-start);
+}
+
+/* From 1024px: Start under the text at its own width, the circle on the right of both */
+@media (min-width: $desktop) {
+  .hero {
+    grid-template-areas:
+      'text mark'
+      'start mark';
+    row-gap: 18px;
+    column-gap: 19px;
+  }
+
+  .start {
+    justify-self: start;
+    align-self: start;
+    width: auto;
+    box-shadow: 0 6px 16px var(--pri-glow);
+  }
+}
+
+.xp {
+  margin-left: 2px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.divider {
+  height: 1px;
+  margin: 2px calc(-1 * var(--page-x)) 0;
+  background: var(--line);
+}
+
+.markIcon {
+  width: var(--hero-icon);
+  height: var(--hero-icon);
+}

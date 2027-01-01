@@ -1,15 +1,16 @@
 .header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
-  height: 100%;
-  padding: 0 12px;
+  min-width: 0;
 }
 
-.start {
-  justify-self: start;
-  min-width: 0;
+/* From 1024px the switcher is in the sidebar, and the streak in Home's right column */
+@media (min-width: $desktop) {
+  .header {
+    display: none;
+  }
 }
 
 .switcher {
@@ -45,19 +46,6 @@
   white-space: nowrap;
 }
 
-.title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.end {
-  justify-self: end;
-}
-
 .pill {
   display: flex;
   align-items: center;
@@ -66,7 +54,7 @@
   padding: 0 14px;
   border-radius: 999px;
   background: var(--card);
-  box-shadow: 0 10px 30px light-dark(rgba(91, 75, 216, 0.1), rgba(0, 0, 0, 0.35));
+  box-shadow: 0 10px 30px var(--shadow-strong);
   color: var(--ink);
   font-weight: 700;
   white-space: nowrap;

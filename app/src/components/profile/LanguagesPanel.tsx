@@ -1,9 +1,13 @@
+import { Button } from '@mantine/core'
+import { IconPlus } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { userLanguagesQuery } from '../../api/queries/languages'
+import { useOpenAddLanguage } from '../languages/addLanguageContext'
 import classes from './Profile.module.css'
 
 export const LanguagesPanel = () => {
   const { data: languages } = useSuspenseQuery(userLanguagesQuery)
+  const openAddLanguage = useOpenAddLanguage()
 
   return (
     <section className={classes.panel} aria-labelledby="languages-heading">
@@ -21,6 +25,15 @@ export const LanguagesPanel = () => {
           </li>
         ))}
       </ul>
+      <Button
+        variant="light"
+        leftSection={<IconPlus size={16} aria-hidden />}
+        onClick={openAddLanguage}
+        mt="sm"
+        fullWidth
+      >
+        Add any language
+      </Button>
     </section>
   )
 }
