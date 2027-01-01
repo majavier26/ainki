@@ -146,3 +146,15 @@ def get_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LLM:
 
 
 LLMDep = Annotated[LLM, Depends(get_llm)]
+
+
+def get_optional_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LLM | None:
+    """The gateway, or None when its key is empty: for work a route does only if it can, such
+    as re-running a stuck gloss job when a thread is read."""
+    try:
+        return get_llm(settings)
+    except HTTPException:
+        return None
+
+
+OptionalLLMDep = Annotated[LLM | None, Depends(get_optional_llm)]

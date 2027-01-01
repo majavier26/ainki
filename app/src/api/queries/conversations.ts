@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import type { ConversationSummary, Thread } from '../../domain/conversation'
+import { type ConversationSummary, hasPendingGloss, type Thread } from '../../domain/conversation'
 import { toConversationSummary, toThread } from '../adapters/conversation'
 import { apiFetch } from '../http'
 import { keys } from '../keys'
@@ -36,8 +36,15 @@ export const useCreateConversation = (userLanguageId: string) => {
   })
 }
 
-/** How often an open thread checks back while a reply it didn't start is being written */
+/**
+ * How often an open thread checks back while a reply it didn't start is being written, or a
+ * reply is being glossed (S1-02)
+ */
 export const REPLYING_POLL_MS = 1500
+
+/** Poll only while something is still on its way, so polling stops on its own. */
+export const threadPollInterval = (thread: Thread | undefined): number | false =>
+  thread && (thread.replying || hasPendingGloss(thread)) ? REPLYING_POLL_MS : false
 
 /** One chat with its messages. Reading it never calls Claude. */
 export const threadQuery = (userLanguageId: string, conversationId: string) =>
@@ -45,5 +52,5 @@ export const threadQuery = (userLanguageId: string, conversationId: string) =>
     queryKey: keys.thread(userLanguageId, conversationId),
     queryFn: async ({ signal }): Promise<Thread> =>
       toThread(await apiFetch(`/api/conversations/${conversationId}`, threadSchema, { signal })),
-    refetchInterval: (query) => (query.state.data?.replying ? REPLYING_POLL_MS : false),
+    refetchInterval: (query) => threadPollInterval(query.state.data),
   })

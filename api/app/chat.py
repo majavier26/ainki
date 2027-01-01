@@ -12,7 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Conversation, Message
-from app.models.enums import MessageRole
+from app.models.enums import GlossStatus, MessageRole
 from app.prompts.chat import CHAT_PROMPT_VERSION, HISTORY_LIMIT
 
 NEW_CHAT_TITLE = 'New chat'
@@ -112,6 +112,7 @@ async def save_partner_message(
         body=body,
         model=model,
         prompt_version=CHAT_PROMPT_VERSION,
+        gloss_status=GlossStatus.pending,
     )
     session.add(partner)
     conversation = await session.get(Conversation, conversation_id)

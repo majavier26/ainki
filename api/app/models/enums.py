@@ -48,3 +48,12 @@ class MessageRole(StrEnum):
 
 
 message_role = pg_enum(MessageRole, 'message_role')
+
+
+class GlossStatus(StrEnum):
+    pending = 'pending'
+    done = 'done'
+    failed = 'failed'
+
+
+gloss_status = pg_enum(GlossStatus, 'gloss_status')

@@ -17,11 +17,12 @@ from app.db import SessionFactory
 from app.gloss.checks import GlossRuleError, check_answer
 from app.gloss.dictionary import look_up
 from app.gloss.grouping import group_words, is_word
-from app.gloss.save import save_gloss
+from app.gloss.save import save_gloss, set_gloss_status
 from app.gloss.tagging import TagError, TaggedSentence, tagger_for
+from app.jobs import spawn
 from app.llm import LLM, LLMError
 from app.models import Conversation, Language, Message, User, UserLanguage
-from app.models.enums import MessageRole
+from app.models.enums import GlossStatus, MessageRole
 from app.prompts.gloss import (
     GLOSS_PROMPT_VERSION,
     GlossAnswer,
@@ -35,6 +36,33 @@ logger = logging.getLogger(__name__)
 MAX_GLOSS_TOKENS = 8000
 RETRY_LINE = 'Your last answer was rejected: {error}. Answer again, following every rule.'
 FAILURES = (LLMError, TagError, GlossRuleError, ValidationError)
+
+# Messages being glossed right now, so a thread read doesn't start a second job for one
+_glossing: set[uuid.UUID] = set()
+
+
+def is_glossing(message_id: uuid.UUID) -> bool:
+    return message_id in _glossing
+
+
+def start_gloss(
+    message_id: uuid.UUID, *, llm: LLM, settings: Settings, session_factory: SessionFactory
+) -> bool:
+    """Starts the gloss job unless one is already running for this message. True if started."""
+    if message_id in _glossing:
+        return False
+    _glossing.add(message_id)
+
+    async def run() -> None:
+        try:
+            await gloss_message(
+                message_id, llm=llm, settings=settings, session_factory=session_factory
+            )
+        finally:
+            _glossing.discard(message_id)
+
+    spawn(run())
+    return True
 
 
 @dataclass(frozen=True)
@@ -59,6 +87,12 @@ async def gloss_message(
             await _gloss(session, message_id, llm=llm, settings=settings)
     except Exception:
         logger.exception('Gloss job for message %s failed unexpectedly', message_id)
+        try:
+            async with session_factory() as session:
+                await set_gloss_status(session, message_id, GlossStatus.failed)
+                await session.commit()
+        except Exception:
+            logger.exception('Could not mark message %s failed', message_id)
 
 
 async def _gloss(
@@ -76,7 +110,10 @@ async def _gloss(
             if tagged is None:
                 tagged = await tagger.tag(reply.body)
             if not any(is_word(t) for s in tagged for t in s.tokens):
-                return  # nothing to gloss, such as a reply of only emoji
+                # Nothing to gloss, such as a reply of only emoji
+                await set_gloss_status(session, message_id, GlossStatus.done)
+                await session.commit()
+                return
             sentences = [SentenceToGloss(s, group_words(s)) for s in tagged]
             # Looked up again on a retry: the rollback undid anything the last attempt created
             lookup = await look_up(
@@ -131,6 +168,8 @@ async def _gloss(
         ' | '.join(errors),
         extra={'event': 'gloss_failed', 'message_id': str(message_id), 'errors': errors},
     )
+    await set_gloss_status(session, message_id, GlossStatus.failed)
+    await session.commit()
 
 
 async def _load(session: AsyncSession, message_id: uuid.UUID) -> Reply | None:

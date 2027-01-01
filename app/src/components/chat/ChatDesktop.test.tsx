@@ -13,7 +13,7 @@ vi.mock('../../api/http', async (importOriginal) => ({
 }))
 
 const CHAT_ID = '00000000-0000-4000-8000-00000000c001'
-const SENTENCE_ID = '00000000-0000-4000-8000-00000000e001'
+const SENTENCE_ID = 101
 
 const reply: MessageRow = {
   id: '00000000-0000-4000-8000-00000000d002',
@@ -24,6 +24,19 @@ const reply: MessageRow = {
 
 const glossed: MessageRow = {
   ...reply,
+  gloss_status: 'done',
+  sentences: [
+    {
+      id: SENTENCE_ID,
+      language_code: 'es',
+      text: 'En abril florecen los cerezos.',
+      translation: 'In April the cherry trees bloom.',
+      position: 0,
+      segments: [
+        { id: 's1', gloss: 'in', feats: {}, words: [{ start: 0, end: 2, gloss: 'in', feats: {} }] },
+      ],
+    },
+  ],
   new_terms: [
     { lexeme: 1, sense: 11, sentence: SENTENCE_ID, lemma: 'florecer', gloss: 'bloom' },
     {
@@ -110,4 +123,27 @@ describe('The chat at the two sizes', () => {
     expect(within(second).getByText('el cerezo')).toBeInTheDocument()
     expect(within(second).getByText('cherry tree')).toBeInTheDocument()
   })
+
+  it('polls while a reply is being glossed, then lists its new words and stops', async () => {
+    let glossedYet = false
+    vi.mocked(apiFetch).mockImplementation(async (path: string, schema: z.ZodType) => {
+      if (path !== `/api/conversations/${CHAT_ID}`) throw new Error(`Unexpected call to ${path}`)
+      const message = glossedYet ? glossed : { ...reply, gloss_status: 'pending' as const }
+      glossedYet = true
+      return schema.parse({
+        id: CHAT_ID,
+        title: 'Planning a trip',
+        messages: [message],
+        replying: false,
+      })
+    })
+    setViewport('desktop')
+    renderThread()
+
+    const column = await screen.findByRole('complementary', { name: 'Details' })
+    expect(await within(column).findByText('el cerezo', {}, { timeout: 4000 })).toBeInTheDocument()
+    const calls = vi.mocked(apiFetch).mock.calls.length
+    await new Promise((resolve) => setTimeout(resolve, 1800))
+    expect(vi.mocked(apiFetch).mock.calls.length).toBe(calls)
+  }, 10000)
 })

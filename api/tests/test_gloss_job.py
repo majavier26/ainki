@@ -14,8 +14,8 @@ from app.db import SessionFactory
 from app.gloss import job
 from app.gloss.job import gloss_message
 from app.llm import LLMError
-from app.models import Lexeme, Sentence
-from app.models.enums import MessageRole
+from app.models import Lexeme, Message, Sentence
+from app.models.enums import GlossStatus, MessageRole
 from app.prompts.gloss import GlossAnswer
 from app.settings import Settings
 from tests.factories import make_conversation, make_message, make_user, make_user_language
@@ -66,6 +66,10 @@ async def sentences_of(session: AsyncSession, message: uuid.UUID) -> list[Senten
     )
 
 
+async def status_of(session: AsyncSession, message: uuid.UUID) -> GlossStatus | None:
+    return await session.scalar(select(Message.gloss_status).where(Message.id == message))
+
+
 async def lexeme_count(session: AsyncSession) -> int:
     return await session.scalar(select(func.count()).select_from(Lexeme)) or 0
 
@@ -79,6 +83,7 @@ async def test_the_recorded_happy_path_saves_the_groups(
     await run(message, llm, settings, session_factory)
 
     first, second = await sentences_of(session, message)
+    assert await status_of(session, message) == GlossStatus.done
     assert [s['gloss'] for s in first.segments] == ['that', 'is; be', 'very', 'serious']
     assert [s['gloss'] for s in second.segments] == [
         'please', 'go; go', 'to', 'the emergency room', 'right now',
@@ -140,6 +145,7 @@ async def test_two_bad_answers_save_nothing(
 
     assert await sentences_of(session, message) == []
     assert await lexeme_count(session) == before
+    assert await status_of(session, message) == GlossStatus.failed
     (record,) = [r for r in caplog.records if getattr(r, 'event', None) == 'gloss_failed']
     assert len(record.errors) == 2  # type: ignore[attr-defined]
     assert str(message) in record.getMessage()
@@ -202,6 +208,7 @@ async def test_an_unexpected_error_is_logged_and_never_escapes(
         await run(message, llm, settings, session_factory)
 
     (record,) = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert await status_of(session, message) == GlossStatus.failed
     assert record.exc_info is not None
     assert 'failed unexpectedly' in record.getMessage()
 
@@ -215,3 +222,20 @@ async def test_a_reply_without_words_asks_nothing(
 
     assert llm.calls == []
     assert await sentences_of(session, message) == []
+    assert await status_of(session, message) == GlossStatus.done
+
+
+async def test_running_twice_marks_done_and_adds_nothing(
+    session: AsyncSession, llm: FakeLLM, settings: Settings, session_factory: SessionFactory
+) -> None:
+    message = await partner_message(session)
+    llm.answer(recorded('happy_path'))
+    llm.answer(recorded('happy_path'))
+    await run(message, llm, settings, session_factory)
+    before = await lexeme_count(session)
+
+    await run(message, llm, settings, session_factory)
+
+    assert len(await sentences_of(session, message)) == 2
+    assert await lexeme_count(session) == before
+    assert await status_of(session, message) == GlossStatus.done

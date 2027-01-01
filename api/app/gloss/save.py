@@ -8,18 +8,19 @@
 5. messages.new_terms: the words seen for the first time, in the order they appear.
 
 The caller owns the transaction, and rolls it back if anything here raises (a contract
-ValidationError counts as a gloss failure). gloss_status comes with LOCAL-0706."""
+ValidationError counts as a gloss failure). Both outcomes set gloss_status = done."""
 
 import uuid
 from typing import Any, Literal
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.gloss.contract import GlossedSentence
 from app.gloss.dictionary import Lookup, build_sentences, match_words
 from app.models import LexemeExposure, Message, Sentence
+from app.models.enums import GlossStatus
 from app.prompts.gloss import GlossAnswer, GlossRequest
 
 
@@ -44,8 +45,9 @@ async def save_gloss(
     answer: GlossAnswer,
     lookup: Lookup,
 ) -> bool:
-    """Saves the glossed reply. False when it was already saved, and nothing was written."""
+    """Saves the glossed reply. False when it was already saved, and only its status is set."""
     if await already_glossed(session, message_id):
+        await set_gloss_status(session, message_id, GlossStatus.done)
         return False
     matches = await match_words(
         session,
@@ -78,8 +80,17 @@ async def save_gloss(
     message = await session.get(Message, message_id)
     assert message is not None
     message.new_terms = new_terms
+    message.gloss_status = GlossStatus.done
     await session.flush()
     return True
+
+
+async def set_gloss_status(
+    session: AsyncSession, message_id: uuid.UUID, status: GlossStatus
+) -> None:
+    await session.execute(
+        update(Message).where(Message.id == message_id).values(gloss_status=status)
+    )
 
 
 async def _count_exposures(
