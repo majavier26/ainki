@@ -3,6 +3,7 @@ import { Outlet } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useIsDesktop } from '../../hooks/useIsDesktop'
 import { DESKTOP } from '../../styles/breakpoints'
+import { AddLanguageProvider } from '../languages/AddLanguageProvider'
 import classes from './Shell.module.css'
 import { Sidebar } from './Sidebar'
 import { TabBar } from './TabBar'
@@ -31,40 +32,42 @@ export const Shell = () => {
   }, [title])
 
   return (
-    <AppShell
-      navbar={{
-        width: SIDEBAR_WIDTH,
-        breakpoint: DESKTOP,
-        collapsed: { mobile: true, desktop: fullScreen },
-      }}
-      aside={{
-        width: ASIDE_WIDTH,
-        breakpoint: DESKTOP,
-        collapsed: { mobile: true, desktop: fullScreen || !hasAside },
-      }}
-      footer={{ height: TAB_BAR_HEIGHT, collapsed: fullScreen || isDesktop }}
-      classNames={{
-        root: classes.root,
-        navbar: classes.navbar,
-        main: classes.main,
-        footer: classes.footer,
-      }}
-    >
-      {isDesktop && !fullScreen && (
-        <AppShell.Navbar>
-          <Sidebar />
-        </AppShell.Navbar>
-      )}
-      <AppShell.Main>
-        <div className={classes.panel}>
-          <Outlet />
-        </div>
-      </AppShell.Main>
-      {!isDesktop && !fullScreen && (
-        <AppShell.Footer>
-          <TabBar />
-        </AppShell.Footer>
-      )}
-    </AppShell>
+    <AddLanguageProvider>
+      <AppShell
+        navbar={{
+          width: SIDEBAR_WIDTH,
+          breakpoint: DESKTOP,
+          collapsed: { mobile: true, desktop: fullScreen },
+        }}
+        aside={{
+          width: ASIDE_WIDTH,
+          breakpoint: DESKTOP,
+          collapsed: { mobile: true, desktop: fullScreen || !hasAside },
+        }}
+        footer={{ height: TAB_BAR_HEIGHT, collapsed: fullScreen || isDesktop }}
+        classNames={{
+          root: classes.root,
+          navbar: classes.navbar,
+          main: classes.main,
+          footer: classes.footer,
+        }}
+      >
+        {isDesktop && !fullScreen && (
+          <AppShell.Navbar>
+            <Sidebar />
+          </AppShell.Navbar>
+        )}
+        <AppShell.Main>
+          <div className={classes.panel}>
+            <Outlet />
+          </div>
+        </AppShell.Main>
+        {!isDesktop && !fullScreen && (
+          <AppShell.Footer>
+            <TabBar />
+          </AppShell.Footer>
+        )}
+      </AppShell>
+    </AddLanguageProvider>
   )
 }

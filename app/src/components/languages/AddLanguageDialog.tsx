@@ -1,5 +1,6 @@
-import { Center, Loader, Modal } from '@mantine/core'
+import { Center, Loader } from '@mantine/core'
 import { Suspense } from 'react'
+import { ResponsiveDialog } from '../dialog/ResponsiveDialog'
 import { LanguageLevelForm } from './LanguageLevelForm'
 
 type Props = {
@@ -9,12 +10,9 @@ type Props = {
   takenCodes: readonly string[]
 }
 
-/**
- * Add a language: pick one and my level. Opened from the end of the language menu and from
- * Profile. A centred dialog for now; S0.5-02 makes it a bottom sheet on the phone.
- */
+/** Add a language: pick one and my level. AddLanguageProvider renders the only one. */
 export const AddLanguageDialog = ({ opened, onClose, takenCodes }: Props) => (
-  <Modal opened={opened} onClose={onClose} title="Add a language" centered>
+  <ResponsiveDialog opened={opened} onClose={onClose} title="Add a language">
     <Suspense
       fallback={
         <Center py="lg">
@@ -22,7 +20,12 @@ export const AddLanguageDialog = ({ opened, onClose, takenCodes }: Props) => (
         </Center>
       }
     >
-      <LanguageLevelForm takenCodes={takenCodes} submitLabel="Add language" onAdded={onClose} />
+      <LanguageLevelForm
+        takenCodes={takenCodes}
+        submitLabel="Add language"
+        onAdded={onClose}
+        onCancel={onClose}
+      />
     </Suspense>
-  </Modal>
+  </ResponsiveDialog>
 )

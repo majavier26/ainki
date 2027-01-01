@@ -3,16 +3,19 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { languagesQuery, useAddLanguage } from '../../api/queries/languages'
 import { CEFR_LEVELS, isCefr, type Cefr } from '../../domain/user'
+import { DialogActions } from '../dialog/ResponsiveDialog'
 
 type Props = {
   /** Languages I already study: shown, but not pickable */
   takenCodes: readonly string[]
   submitLabel: string
   onAdded: () => void
+  /** In a dialog: adds a Cancel button next to the main one */
+  onCancel?: () => void
 }
 
 /** Pick a language and a level. Used by Welcome and by the Add a language dialog. */
-export const LanguageLevelForm = ({ takenCodes, submitLabel, onAdded }: Props) => {
+export const LanguageLevelForm = ({ takenCodes, submitLabel, onAdded, onCancel }: Props) => {
   const { data: languages } = useSuspenseQuery(languagesQuery)
   const addLanguage = useAddLanguage()
   const [code, setCode] = useState('')
@@ -64,9 +67,20 @@ export const LanguageLevelForm = ({ takenCodes, submitLabel, onAdded }: Props) =
             Couldn't add that language. Try again.
           </Alert>
         )}
-        <Button type="submit" size="md" disabled={code === ''} loading={addLanguage.isPending}>
-          {submitLabel}
-        </Button>
+        {onCancel ? (
+          <DialogActions>
+            <Button variant="default" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={code === ''} loading={addLanguage.isPending}>
+              {submitLabel}
+            </Button>
+          </DialogActions>
+        ) : (
+          <Button type="submit" size="md" disabled={code === ''} loading={addLanguage.isPending}>
+            {submitLabel}
+          </Button>
+        )}
       </Stack>
     </form>
   )
