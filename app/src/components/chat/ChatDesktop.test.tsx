@@ -51,7 +51,13 @@ const glossed: MessageRow = {
 }
 
 const respondWith = (messages: MessageRow[]) => {
-  const thread: ThreadRow = { id: CHAT_ID, title: 'Planning a trip', messages, replying: false }
+  const thread: ThreadRow = {
+    id: CHAT_ID,
+    title: 'Planning a trip',
+    messages,
+    senses: [],
+    replying: false,
+  }
   vi.mocked(apiFetch).mockImplementation(async (path: string, schema: z.ZodType) => {
     if (path === `/api/conversations/${CHAT_ID}`) return schema.parse(thread)
     throw new Error(`Unexpected call to ${path}`)
@@ -134,6 +140,7 @@ describe('The chat at the two sizes', () => {
         id: CHAT_ID,
         title: 'Planning a trip',
         messages: [message],
+        senses: [],
         replying: false,
       })
     })

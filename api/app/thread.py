@@ -1,5 +1,6 @@
-"""A thread's messages with their glosses (S1-02, LOCAL-0706): the messages, then one query for
-every glossed sentence and one for every new word's details, never one query per message."""
+"""A thread's messages with their glosses (S1-02, LOCAL-0706; S1-03): the messages, then one
+query for every glossed sentence, one for every new word's details, and one for every meaning
+the sentences point at, never one query per message."""
 
 from collections.abc import Sequence
 from uuid import UUID
@@ -10,12 +11,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.gloss.contract import Segment
 from app.models import GrammarValue, Lexeme, LexemeSense, Message, SenseGloss, Sentence
 from app.models.enums import GlossStatus
-from app.schemas.conversations import MessageOut, NewTermOut, SentenceOut
+from app.schemas.conversations import MessageOut, NewTermOut, SenseOut, SentenceOut
 
 
 async def thread_messages(
     session: AsyncSession, messages: Sequence[Message], gloss_language: str
-) -> list[MessageOut]:
+) -> tuple[list[MessageOut], list[SenseOut]]:
+    """The messages as the thread sends them, and every meaning their sentences point at."""
     glossed = [m.id for m in messages if m.gloss_status == GlossStatus.done]
     sentences: dict[UUID, list[Sentence]] = {id_: [] for id_ in glossed}
     if glossed:
@@ -34,6 +36,9 @@ async def thread_messages(
         if term.get('sense') is not None
     }
     details = await _term_details(session, senses, gloss_language)
+    used = await thread_senses(
+        session, [s for rows in sentences.values() for s in rows], gloss_language
+    )
     return [
         MessageOut(
             id=m.id,
@@ -47,7 +52,53 @@ async def thread_messages(
             else None,
         )
         for m in messages
-    ]
+    ], used
+
+
+async def thread_senses(
+    session: AsyncSession, sentences: Sequence[Sentence], gloss_language: str
+) -> list[SenseOut]:
+    """Every sense the sentences' words and idiom groups point at, each once, with its glosses
+    in the learner's gloss language in order."""
+    ids = {
+        sense
+        for sentence in sentences
+        for segment in sentence.segments
+        for sense in [segment.get('sense'), *(w.get('sense') for w in segment['words'])]
+        if sense is not None
+    }
+    if not ids:
+        return []
+    rows = await session.execute(
+        select(LexemeSense, Lexeme, GrammarValue.hint, SenseGloss.term)
+        .join(Lexeme, Lexeme.id == LexemeSense.lexeme_id)
+        .outerjoin(GrammarValue, GrammarValue.id == Lexeme.noun_class_id)
+        .outerjoin(
+            SenseGloss,
+            and_(
+                SenseGloss.sense_id == LexemeSense.id, SenseGloss.gloss_language == gloss_language
+            ),
+        )
+        .where(LexemeSense.id.in_(ids))
+        .order_by(LexemeSense.id, SenseGloss.position)
+    )
+    out: dict[int, SenseOut] = {}
+    for sense, lexeme, hint, term in rows.all():
+        entry = out.get(sense.id)
+        if entry is None:
+            entry = out[sense.id] = SenseOut(
+                id=sense.id,
+                lexeme_id=lexeme.id,
+                lemma=lexeme.lemma,
+                upos=lexeme.upos,
+                noun_class_hint=hint,
+                reading=lexeme.reading,
+                literal=sense.literal,
+                glosses=[],
+            )
+        if term is not None:
+            entry.glosses.append(term)
+    return list(out.values())
 
 
 def _sentence_out(sentence: Sentence) -> SentenceOut:

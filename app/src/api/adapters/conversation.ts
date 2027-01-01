@@ -4,11 +4,17 @@ import type {
   LastMessage,
   Message,
   NewTerm,
+  Sense,
   Thread,
 } from '../../domain/conversation'
 import type { Sentence } from '../../domain/sentence'
 import { toSentence } from './sentence'
-import type { ConversationSummaryRow, MessageRow, ThreadRow } from '../schemas/conversation'
+import type {
+  ConversationSummaryRow,
+  MessageRow,
+  SenseRow,
+  ThreadRow,
+} from '../schemas/conversation'
 
 const toLastMessage = (row: NonNullable<ConversationSummaryRow['last_message']>): LastMessage => ({
   role: row.role,
@@ -54,9 +60,21 @@ export const toMessage = (row: MessageRow): Message => ({
   gloss: toGloss(row),
 })
 
+const toSense = (row: SenseRow): Sense => ({
+  id: row.id,
+  lexemeId: row.lexeme_id,
+  lemma: row.lemma,
+  upos: row.upos,
+  nounClassHint: row.noun_class_hint ?? null,
+  reading: row.reading ?? null,
+  literal: row.literal ?? null,
+  glosses: row.glosses,
+})
+
 export const toThread = (row: ThreadRow): Thread => ({
   id: row.id,
   title: row.title,
   messages: row.messages.map((message): Message => toMessage(message)),
+  senses: new Map(row.senses.map((sense): [number, Sense] => [sense.id, toSense(sense)])),
   replying: row.replying,
 })

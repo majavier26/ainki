@@ -42,11 +42,28 @@ export type Message = {
   gloss: Gloss
 }
 
+/** A meaning a glossed word or idiom uses, for its bubble */
+export type Sense = {
+  id: number
+  lexemeId: number
+  lemma: string
+  upos: string
+  /** The noun class's article, such as "el" */
+  nounClassHint: string | null
+  reading: string | null
+  /** The word-for-word reading of an idiom */
+  literal: string | null
+  /** In my gloss language, most common first */
+  glosses: readonly string[]
+}
+
 export type Thread = {
   id: string
   title: string
   /** Oldest first */
   messages: Message[]
+  /** Every meaning the thread's sentences point at, by id */
+  senses: ReadonlyMap<number, Sense>
   /** A reply is being written right now, maybe for a tab that has since closed */
   replying: boolean
 }

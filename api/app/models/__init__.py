@@ -11,6 +11,7 @@ from app.models.dictionary import (
     SenseGloss,
 )
 from app.models.language import Language
+from app.models.lookup import WordLookup
 from app.models.sentence import LexemeExposure, Sentence, SentenceLexeme
 from app.models.user import User, UserLanguage
 
@@ -31,4 +32,5 @@ __all__ = [
     'SenseGloss',
     'User',
     'UserLanguage',
+    'WordLookup',
 ]

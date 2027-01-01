@@ -47,6 +47,11 @@
   /* Card shadows: lavender in light, black in dark */
   --shadow: rgba(91, 75, 216, 0.08);
   --shadow-strong: rgba(91, 75, 216, 0.1);
+
+  /* Underlines of a glossed reply's meaning groups, cycling so neighbours differ (S1-03) */
+  --group-1: #a99ff7;
+  --group-2: #f59ab6;
+  --group-3: #f7b36b;
 }
 
 :root[data-mantine-color-scheme='dark'] {
@@ -78,6 +83,9 @@
   --activity-4: #b3a9ff;
   --shadow: rgba(0, 0, 0, 0.3);
   --shadow-strong: rgba(0, 0, 0, 0.35);
+  --group-1: #8579f1;
+  --group-2: #d9668c;
+  --group-3: #d98f45;
 }
 
 /* Mantine's errors in our red, which reads better on its pale fills than Mantine's own */

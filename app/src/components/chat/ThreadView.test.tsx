@@ -4,6 +4,7 @@ import type { z } from 'zod'
 import { apiFetch, apiStream, ApiError } from '../../api/http'
 import type { MessageRow, ThreadRow } from '../../api/schemas/conversation'
 import { manualStream, sseEvent, streamOf } from '../../test/streams'
+import { SPANISH_ID } from '../../test/fixtures'
 import { renderShellAt } from '../../test/renderShell'
 import { ThreadView } from './ThreadView'
 
@@ -34,6 +35,7 @@ const threadRow = (messages: MessageRow[], replying = false): ThreadRow => ({
   id: CHAT_ID,
   title: 'Hola',
   messages,
+  senses: [],
   replying,
 })
 
@@ -167,5 +169,121 @@ describe('ThreadView', () => {
     renderThread()
 
     expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument()
+  })
+})
+
+describe('ThreadView gloss view and Translate', () => {
+  const w = (start: number, end: number, gloss: string) => ({ start, end, gloss, feats: {} })
+  const glossed: MessageRow = {
+    ...reply,
+    body: '¡Qué bonito! ¿Cuándo los vas a ver?',
+    gloss_status: 'done',
+    sentences: [
+      {
+        id: 1,
+        language_code: 'es',
+        text: '¡Qué bonito!',
+        translation: 'How lovely!',
+        position: 0,
+        segments: [
+          { id: 's1', gloss: 'how', feats: {}, words: [w(1, 4, 'how')] },
+          { id: 's2', gloss: 'lovely', feats: {}, words: [w(5, 11, 'lovely')] },
+        ],
+      },
+      {
+        id: 2,
+        language_code: 'es',
+        text: '¿Cuándo los vas a ver?',
+        translation: 'When are you going to see them?',
+        position: 1,
+        segments: [
+          { id: 's1', gloss: 'when', feats: {}, words: [w(1, 7, 'when')] },
+          { id: 's2', gloss: 'them', feats: {}, words: [w(8, 11, 'them')] },
+          {
+            id: 's3',
+            gloss: 'are going to',
+            feats: {},
+            words: [w(12, 15, 'are going'), w(16, 17, 'to')],
+          },
+          { id: 's4', gloss: 'see', feats: {}, words: [w(18, 21, 'see')] },
+        ],
+      },
+    ],
+    new_terms: [],
+  }
+
+  /** Resolves or fails the PATCH when the test says so */
+  let patch: { resolve: () => void; reject: (error: Error) => void }
+
+  beforeEach(() => {
+    saved = threadRow([hola, glossed])
+    const read = vi.mocked(apiFetch).getMockImplementation()
+    vi.mocked(apiFetch).mockImplementation(async (path, schema, init) => {
+      if (path === `/api/user-languages/${SPANISH_ID}`) {
+        return new Promise((resolve, reject) => {
+          patch = { resolve: () => resolve(undefined), reject }
+        })
+      }
+      if (!read) throw new Error('no read mock')
+      return read(path, schema, init)
+    })
+  })
+
+  const switchTo = async (label: string) =>
+    fireEvent.click(await screen.findByRole('radio', { name: label }))
+
+  it('Word by word shows each gloss under its word and saves the choice', async () => {
+    renderThread()
+    expect(await screen.findByRole('button', { name: 'los' })).toBeInTheDocument()
+
+    await switchTo('Word by word')
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'los' })).toHaveTextContent('losthem'),
+    )
+    expect(apiFetch).toHaveBeenCalledWith(
+      `/api/user-languages/${SPANISH_ID}`,
+      expect.anything(),
+      expect.objectContaining({ method: 'PATCH', json: { gloss_view: 'word_by_word' } }),
+    )
+    await act(async () => patch.resolve())
+    expect(screen.getByRole('radio', { name: 'Word by word' })).toBeChecked()
+  })
+
+  it('switches back when saving fails', async () => {
+    renderThread()
+    await switchTo('Word by word')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'los' })).toHaveTextContent('losthem'),
+    )
+
+    await act(async () => patch.reject(new ApiError(500, 'Server error')))
+
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Meaning' })).toBeChecked())
+    expect(screen.getByRole('button', { name: 'los' })).toHaveTextContent(/^los$/)
+  })
+
+  it('Translate shows the reply in English, and Hide translation hides it', async () => {
+    renderThread()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Translate' }))
+    expect(screen.getByText('How lovely! When are you going to see them?')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide translation' }))
+    expect(
+      screen.queryByText('How lovely! When are you going to see them?'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('leaves Translate out when no sentence has a translation', async () => {
+    const untranslated = {
+      ...glossed,
+      sentences: glossed.sentences?.map((sentence) => ({ ...sentence, translation: undefined })),
+    }
+    saved = threadRow([hola, untranslated])
+    renderThread()
+
+    expect(await screen.findByRole('button', { name: 'los' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Translate' })).not.toBeInTheDocument()
   })
 })

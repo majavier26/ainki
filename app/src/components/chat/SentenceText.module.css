@@ -1,0 +1,63 @@
+.sentence {
+  white-space: pre-wrap;
+}
+
+/* A word looks like text with a dashed underline in its group's tone */
+.word {
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dashed var(--group-tone);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+
+  &[data-active] {
+    border-radius: 3px;
+    background: var(--lav);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pri);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Word by word: each word stacks over its own gloss, and underlines are lighter */
+[data-view='word_by_word'] .word {
+  border-bottom-width: 1px;
+  border-bottom-style: dotted;
+  vertical-align: top;
+}
+
+.stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.under {
+  color: var(--muted);
+  font-size: var(--fs-label);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tone1 {
+  --group-tone: var(--group-1);
+}
+
+.tone2 {
+  --group-tone: var(--group-2);
+}
+
+.tone3 {
+  --group-tone: var(--group-3);
+}

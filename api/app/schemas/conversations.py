@@ -55,10 +55,25 @@ class MessageOut(BaseModel):
     new_terms: list[NewTermOut] | None = None
 
 
+class SenseOut(BaseModel):
+    """A meaning the thread's sentences point at, for the gloss bubble (S1-03)."""
+
+    id: int
+    lexeme_id: int
+    lemma: str
+    upos: str
+    noun_class_hint: str | None = None  # grammar_values.hint: 'el', 'la'
+    reading: str | None = None
+    literal: str | None = None  # idioms only
+    glosses: list[str]  # in users.gloss_language, in position order
+
+
 class Thread(BaseModel):
     id: UUID
     title: str
     messages: list[MessageOut]
+    # Every meaning the messages' sentences point at, each once
+    senses: list[SenseOut] = []
     # A reply is being written right now (LOCAL-0606). The thread shows dots and polls
     replying: bool = False
 
