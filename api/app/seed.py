@@ -13,7 +13,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_engine, get_sessionmaker
+from app.grammar_points import ensure_grammar_point
 from app.models import FormPattern, GrammarValue, Language
+from app.models.enums import GrammarPointSource
 
 SEED_DATA = Path(__file__).resolve().parent / 'seed_data'
 
@@ -95,10 +97,33 @@ async def seed_form_patterns(session: AsyncSession) -> None:
     await session.execute(stmt)
 
 
+async def seed_grammar_points(session: AsyncSession) -> None:
+    """Each language's starting topics and rules (S1-04). Claude adds more as it corrects. A row
+    already there, in any case, is left alone."""
+    rows = json.loads((SEED_DATA / 'grammar_points.json').read_text(encoding='utf-8'))
+    for row in rows:
+        topic = await ensure_grammar_point(
+            session,
+            language_code=row['language_code'],
+            name=row['topic'],
+            source=GrammarPointSource.seed,
+        )
+        for rule in row['rules']:
+            await ensure_grammar_point(
+                session,
+                language_code=row['language_code'],
+                name=rule['name'],
+                parent_id=topic,
+                mistake_type=rule['type'],
+                source=GrammarPointSource.seed,
+            )
+
+
 async def seed(session: AsyncSession) -> None:
     await seed_languages(session)
     await seed_grammar_values(session)
     await seed_form_patterns(session)
+    await seed_grammar_points(session)
 
 
 async def main() -> None:

@@ -1,10 +1,11 @@
 import { Button } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { Message, Sense } from '../../domain/conversation'
+import type { LearnerMessage, Message, Sense } from '../../domain/conversation'
 import type { GlossView } from '../../domain/user'
 import { useLogWordLookup } from '../../api/queries/wordLookups'
 import classes from './Chat.module.css'
+import { ExplainMistakeDialog } from './ExplainMistakeDialog'
 import { MessageBubble } from './MessageBubble'
 import { ReplyBubble } from './ReplyBubble'
 import type { BubbleActions } from './SentenceText'
@@ -25,6 +26,8 @@ type Props = {
   languageName: string
   /** Add to cards in each word's bubble */
   bubbleActions?: BubbleActions
+  /** Records the first time Explain my mistake opens for a message */
+  onExplained: (messageId: string) => void
 }
 
 /** How close to the bottom still counts as reading the newest message */
@@ -41,6 +44,7 @@ export const MessageList = ({
   lang,
   languageName,
   bubbleActions,
+  onExplained,
 }: Props) => {
   const scroller = useRef<HTMLDivElement>(null)
   // One gloss bubble for the whole thread
@@ -53,6 +57,16 @@ export const MessageList = ({
       if (!next.delete(messageId)) next.add(messageId)
       return next
     })
+  // The message whose Explain my mistake is open. Its id, so the dialog reads the cached message
+  const [explaining, setExplaining] = useState<string | null>(null)
+  const explained = messages.find(
+    (message): message is LearnerMessage => message.role === 'learner' && message.id === explaining,
+  )
+  const openExplain = (message: LearnerMessage) => {
+    setExplaining(message.id)
+    // Only the first time: the cache says explained from then on
+    if (message.correction && !message.correction.explained) onExplained(message.id)
+  }
   // Follows new text unless I've scrolled up to read. True on open, so it starts at the bottom
   const stuck = useRef(true)
 
@@ -82,6 +96,7 @@ export const MessageList = ({
           translated={translated.has(message.id)}
           onToggleTranslation={toggleTranslation}
           actions={bubbleActions}
+          onExplain={openExplain}
         />
       ))}
       {replyText !== null && <ReplyBubble text={replyText} lang={lang} />}
@@ -102,6 +117,11 @@ export const MessageList = ({
           </Button>
         </div>
       )}
+      <ExplainMistakeDialog
+        message={explained ?? null}
+        lang={lang}
+        onClose={() => setExplaining(null)}
+      />
     </div>
   )
 }

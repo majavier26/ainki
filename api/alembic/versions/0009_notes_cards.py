@@ -1,7 +1,7 @@
 """notes and cards: what you learn, and one card per direction
 
 Revision ID: 0009
-Revises: 0007 (relinked to 0008 at merge)
+Revises: 0008
 Create Date: 2027-01-01
 
 Written by hand (S1-05, LOCAL-1001):
@@ -20,8 +20,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0009'
-# 0008 (S1-04, corrections) is built on another branch: this is relinked to it at merge
-down_revision: str | Sequence[str] | None = '0007'
+down_revision: str | Sequence[str] | None = '0008'
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

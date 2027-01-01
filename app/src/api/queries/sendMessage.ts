@@ -69,6 +69,7 @@ export const useSendMessage = (userLanguageId: string, conversationId: string) =
           role: 'learner',
           sentAt: new Date(),
           gloss: { status: 'none' },
+          correction: null,
         }
         queryClient.setQueryData(
           threadKey,

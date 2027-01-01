@@ -7,6 +7,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.routers import (
     auth,
     conversations,
+    corrections,
     health,
     languages,
     me,
@@ -57,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         user_languages.router,
         conversations.router,
         word_lookups.router,
+        corrections.router,
         notes.router,
     ):
         app.include_router(router, prefix='/api')

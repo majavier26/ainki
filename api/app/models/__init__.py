@@ -2,6 +2,7 @@
 from app.models.base import Base
 from app.models.cards import Card, Note
 from app.models.chat import Conversation, Message
+from app.models.corrections import Correction, CorrectionItem, GrammarPoint, MistakeType
 from app.models.dictionary import (
     FormPattern,
     GrammarValue,
@@ -20,7 +21,10 @@ __all__ = [
     'Base',
     'Card',
     'Conversation',
+    'Correction',
+    'CorrectionItem',
     'FormPattern',
+    'GrammarPoint',
     'GrammarValue',
     'Language',
     'Lexeme',
@@ -29,6 +33,7 @@ __all__ = [
     'LexemePart',
     'LexemeSense',
     'Message',
+    'MistakeType',
     'Note',
     'Sentence',
     'SentenceLexeme',

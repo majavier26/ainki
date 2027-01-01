@@ -7,10 +7,12 @@ import type {
   Sense,
   Thread,
 } from '../../domain/conversation'
+import type { Correction, CorrectionItem } from '../../domain/correction'
 import type { Sentence } from '../../domain/sentence'
 import { toSentence } from './sentence'
 import type {
   ConversationSummaryRow,
+  CorrectionRow,
   MessageRow,
   SenseRow,
   ThreadRow,
@@ -52,13 +54,35 @@ const toGloss = (row: MessageRow): Gloss => {
   }
 }
 
-export const toMessage = (row: MessageRow): Message => ({
-  id: row.id,
-  role: row.role,
-  body: row.body,
-  sentAt: new Date(row.created_at),
-  gloss: toGloss(row),
+export const toCorrection = (row: CorrectionRow): Correction => ({
+  better: row.better,
+  items: row.items.map((item): CorrectionItem => ({
+    operation: item.operation,
+    start: item.start,
+    end: item.end,
+    betterStart: item.better_start,
+    betterEnd: item.better_end,
+    original: item.original,
+    replacement: item.replacement,
+    mistakeType: item.mistake_type,
+    topic: item.topic ?? null,
+    rule: item.rule ?? null,
+    note: item.note,
+  })),
+  explained: row.explained,
 })
+
+export const toMessage = (row: MessageRow): Message => {
+  const base = {
+    id: row.id,
+    body: row.body,
+    sentAt: new Date(row.created_at),
+    gloss: toGloss(row),
+  }
+  return row.role === 'learner'
+    ? { ...base, role: 'learner', correction: row.correction ? toCorrection(row.correction) : null }
+    : { ...base, role: 'partner' }
+}
 
 const toSense = (row: SenseRow): Sense => ({
   id: row.id,
