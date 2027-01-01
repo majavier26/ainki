@@ -60,15 +60,15 @@
 }
 
 .chats {
-  background: var(--chats, var(--pri));
+  background: var(--chats);
 }
 
 .news {
-  background: var(--news, #ff5c8d);
+  background: var(--news);
 }
 
 .practice {
-  background: var(--practice, var(--orange));
+  background: var(--practice);
 }
 
 .start {

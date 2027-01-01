@@ -24,6 +24,11 @@
   --pink: #ffe3ea; /* news tint */
   --pinkink: #5c0a22; /* text on pink */
   --red: #c92a55; /* errors */
+  /* Each area's tone: its hero circle, and later its accents. The same in dark, where the white
+     icon on them still reads */
+  --practice: #ff9c45; /* orange */
+  --chats: #6c5ce7; /* purple */
+  --news: #ff5c8d; /* pink */
 }
 
 :root[data-mantine-color-scheme='dark'] {
@@ -45,6 +50,9 @@
   --pink: #3d1622;
   --pinkink: #ffc4d3;
   --red: #ff8aa8;
+  --practice: #ff9c45;
+  --chats: #6c5ce7;
+  --news: #ff5c8d;
 }
 
 /* Mantine's errors in our red, which reads better on its pale fills than Mantine's own */
