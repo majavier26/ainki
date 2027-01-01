@@ -1,6 +1,7 @@
 import os
 from collections.abc import AsyncIterator, Coroutine, Iterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.pool import NullPool  # noqa: E402
 
 from app import corrections  # noqa: E402
+from app.clock import get_now  # noqa: E402
 from app.db import SessionFactory, get_session, get_session_factory  # noqa: E402
 from app.gloss import job as gloss_job  # noqa: E402
 from app.llm import get_llm, get_optional_llm  # noqa: E402
@@ -108,9 +110,24 @@ def session_factory(session: AsyncSession) -> SessionFactory:
     return factory
 
 
+class Clock:
+    """What the API takes as now (S2-01). Tests move it; by default it's the real time."""
+
+    def __init__(self) -> None:
+        self.now: datetime | None = None
+
+    def __call__(self) -> datetime:
+        return self.now or datetime.now(UTC)
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock()
+
+
 @pytest.fixture
 async def client(
-    session: AsyncSession, settings: Settings, llm: FakeLLM
+    session: AsyncSession, settings: Settings, llm: FakeLLM, clock: Clock
 ) -> AsyncIterator[AsyncClient]:
     app = create_app(settings)
 
@@ -128,6 +145,7 @@ async def client(
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_llm] = lambda: llm
     app.dependency_overrides[get_optional_llm] = lambda: llm
+    app.dependency_overrides[get_now] = clock
     async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as client:
         yield client
 

@@ -1,0 +1,68 @@
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'mark text'
+    'start start';
+  align-items: center;
+  gap: 12px 14px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+.mark {
+  grid-area: mark;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--practice);
+  color: var(--on-tone);
+}
+
+.markIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-heading);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.line {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+.start {
+  grid-area: start;
+  width: 100%;
+}
+
+/* From 1024px: Start on the right of the text, at its own width */
+@media (min-width: $desktop) {
+  .card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'mark text start';
+  }
+
+  .start {
+    width: auto;
+  }
+}

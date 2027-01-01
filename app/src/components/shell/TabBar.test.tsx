@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { renderShellAt } from '../../test/renderShell'
+import { keys } from '../../api/keys'
+import { SPANISH_ID } from '../../test/fixtures'
+import { renderShellAt, testQueryClient } from '../../test/renderShell'
 import { TabBadge } from './TabBadge'
 
 describe('TabBar', () => {
@@ -19,6 +21,21 @@ describe('TabBar', () => {
     ])
     expect(within(nav).getByRole('link', { name: 'Chats' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('reads the Practice count from the review summary', async () => {
+    const queryClient = testQueryClient()
+    queryClient.setQueryData(keys.reviewSummary(SPANISH_ID), {
+      due: 14,
+      new: 10,
+      total: 24,
+      nextDueAt: null,
+    })
+    renderShellAt('/chats', queryClient)
+    await screen.findByText('Page /chats')
+
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Practice, 24 due' })).toBeInTheDocument()
   })
 
   it('hides itself and the header on a full-screen route', async () => {
