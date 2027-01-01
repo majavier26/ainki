@@ -1,7 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parent.parent / '.env'
@@ -18,10 +19,24 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     # Comma-separated emails that may create an account
     allowed_emails: str = ''
-    # Claude API key, used only by the API. Chat answers 503 without it
+    # Which provider answers (S1-06): anthropic (Claude, the default) or openai. Never guessed
+    # from the key
+    ai_provider: Literal['anthropic', 'openai'] = 'anthropic'
+    # Each provider's key, used only by the API. Chat answers 503 without the chosen one
     anthropic_api_key: str | None = None
-    # The model each job uses (Q4). claude-sonnet-5-5 is the stronger choice for chat
+    openai_api_key: str | None = None
+    # The model each job uses (Q4). claude-sonnet-5-5 is the stronger choice for chat. With
+    # AI_PROVIDER=openai, set it to an OpenAI model your key can use
     chat_model: str = 'claude-haiku-5-5'
+
+    @model_validator(mode='after')
+    def models_match_the_provider(self) -> Self:
+        if self.ai_provider == 'openai' and self.chat_model.startswith('claude-'):
+            raise ValueError(
+                'AI_PROVIDER is openai but CHAT_MODEL is a Claude model: '
+                'set CHAT_MODEL to an OpenAI model in api/.env'
+            )
+        return self
 
     @property
     def allowed_email_set(self) -> frozenset[str]:

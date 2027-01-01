@@ -3,8 +3,7 @@ partner message records the version that wrote it."""
 
 from collections.abc import Sequence
 
-from anthropic.types import MessageParam
-
+from app.llm import ChatTurn
 from app.models import Message
 from app.models.enums import MessageRole
 
@@ -24,8 +23,8 @@ def chat_system_prompt(language_name: str, level: str) -> str:
     return CHAT_SYSTEM_TEMPLATE.format(language_name=language_name, level=level)
 
 
-def chat_history(messages: Sequence[Message]) -> list[MessageParam]:
-    """Turns messages (oldest first) into Claude turns. Neighbouring messages from the same
+def chat_history(messages: Sequence[Message]) -> list[ChatTurn]:
+    """Turns messages (oldest first) into the model's turns. Neighbouring messages from the same
     role become one turn, which happens when a reply failed and the learner wrote again. The
     history must start with the learner, so any partner turns before the first learner turn
     are dropped."""

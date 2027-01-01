@@ -1,8 +1,8 @@
-"""Writing Claude's reply in a task of its own.
+"""Writing the partner's reply in a task of its own.
 
 When the browser disconnects, Starlette stops the response's generator, so code after its
 last yield never runs. The reply therefore doesn't live in the generator: a task streams from
-Claude, puts each piece on a queue and saves the reply itself. The response only reads the
+the model, puts each piece on a queue and saves the reply itself. The response only reads the
 queue, and if the browser leaves, the task carries on and saves the reply anyway."""
 
 import asyncio
@@ -14,9 +14,9 @@ from typing import Literal
 from uuid import UUID
 
 from app.chat import save_partner_message, sse
-from app.claude import Claude, ClaudeError
 from app.db import SessionFactory
 from app.jobs import spawn
+from app.llm import LLM, LLMError
 from app.models import Message
 from app.prompts.chat import chat_history
 
@@ -24,7 +24,11 @@ logger = logging.getLogger(__name__)
 
 MAX_REPLY_TOKENS = 1024
 MAX_BODY_LENGTH = 4000
-REPLY_FAILED = "Claude couldn't reply. Try again."
+
+
+def reply_failed(llm: LLM) -> str:
+    """What the learner reads when a reply fails: "Claude couldn't reply. Try again."."""
+    return f"{llm.name} couldn't reply. Try again."
 
 
 @dataclass(frozen=True)
@@ -43,7 +47,7 @@ def is_replying(conversation_id: UUID) -> bool:
 
 def start_reply(
     *,
-    claude: Claude,
+    llm: LLM,
     session_factory: SessionFactory,
     conversation_id: UUID,
     system: str,
@@ -56,7 +60,7 @@ def start_reply(
     task = spawn(
         write_reply(
             queue,
-            claude=claude,
+            llm=llm,
             session_factory=session_factory,
             conversation_id=conversation_id,
             system=system,
@@ -77,7 +81,7 @@ def start_reply(
 async def write_reply(
     queue: asyncio.Queue[ReplyEvent],
     *,
-    claude: Claude,
+    llm: LLM,
     session_factory: SessionFactory,
     conversation_id: UUID,
     system: str,
@@ -88,7 +92,7 @@ async def write_reply(
     saves nothing, not even the pieces already sent, and puts error. Never raises."""
     parts: list[str] = []
     try:
-        async for piece in claude.stream_text(
+        async for piece in llm.stream_text(
             model=model,
             system=system,
             messages=chat_history(history),
@@ -100,15 +104,15 @@ async def write_reply(
 
         body = unicodedata.normalize('NFC', ''.join(parts).strip())
         if not body or len(body) > MAX_BODY_LENGTH:
-            raise ClaudeError(f'unusable reply of {len(body)} characters')
+            raise LLMError(f'unusable reply of {len(body)} characters')
         async with session_factory() as session:
             partner = await save_partner_message(session, conversation_id, body, model)
-    except ClaudeError as error:
+    except LLMError as error:
         logger.warning('Reply to conversation %s failed: %s', conversation_id, error)
-        queue.put_nowait(ReplyEvent('error', {'detail': REPLY_FAILED}))
+        queue.put_nowait(ReplyEvent('error', {'detail': reply_failed(llm)}))
     except Exception:
         logger.exception('Reply to conversation %s failed unexpectedly', conversation_id)
-        queue.put_nowait(ReplyEvent('error', {'detail': REPLY_FAILED}))
+        queue.put_nowait(ReplyEvent('error', {'detail': reply_failed(llm)}))
     else:
         queue.put_nowait(ReplyEvent('done', {'id': str(partner.id)}))
 
