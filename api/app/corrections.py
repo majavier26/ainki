@@ -47,6 +47,8 @@ from app.settings import Settings
 logger = logging.getLogger(__name__)
 
 MAX_CORRECTION_TOKENS = 2048
+# Past this many rules in a language, the prompt sends most topics by name only (LOCAL-0907)
+RULE_CUTOFF = 60
 # A language without a tagger: words (with inner apostrophes and hyphens) and any other single
 # character that isn't a space, so punctuation is numbered too
 SIMPLE_TOKEN = re.compile(r"\w+(?:['’-]\w+)*|[^\s]")
@@ -312,7 +314,7 @@ async def _correct(
         level=learner.level,
         gloss_language=learner.gloss_language_name,
         words=words,
-        topics=await offered_topics(session, learner.language_code),
+        topics=await offered_topics(session, learner.language_code, learner.user_language_id),
         context=learner.context,
     )
     answer = await llm.parse(
@@ -341,8 +343,12 @@ async def _correct(
     )
 
 
-async def offered_topics(session: AsyncSession, language_code: str) -> list[OfferedTopic]:
-    """The language's topics with their rules, oldest first."""
+async def offered_topics(
+    session: AsyncSession, language_code: str, user_language_id: uuid.UUID
+) -> list[OfferedTopic]:
+    """The language's topics with their rules, oldest first. Past RULE_CUTOFF rules, to keep
+    the prompt short, only the topics my earlier corrections used keep their rules; the others
+    are sent by name (LOCAL-0907)."""
     points = (
         await session.scalars(
             select(GrammarPoint)
@@ -356,11 +362,41 @@ async def offered_topics(session: AsyncSession, language_code: str) -> list[Offe
             rules.setdefault(point.parent_id, []).append(
                 OfferedRule(point.id, point.name, MISTAKE_CODES[point.mistake_type_id - 1])
             )
+    count = sum(len(r) for r in rules.values())
+    if count <= RULE_CUTOFF:
+        return [
+            OfferedTopic(point.id, point.name, rules.get(point.id, []))
+            for point in points
+            if point.parent_id is None
+        ]
+    used = await _topics_i_used(session, user_language_id)
+    logger.info(
+        'Correction prompt for %s: %d rules is past the cut-off of %d, sending the rules of %d '
+        'topics only',
+        language_code,
+        count,
+        RULE_CUTOFF,
+        len(used),
+        extra={'event': 'correction_rule_cutoff', 'language_code': language_code, 'rules': count},
+    )
     return [
-        OfferedTopic(point.id, point.name, rules.get(point.id, []))
+        OfferedTopic(point.id, point.name, rules.get(point.id, []) if point.id in used else None)
         for point in points
         if point.parent_id is None
     ]
+
+
+async def _topics_i_used(session: AsyncSession, user_language_id: uuid.UUID) -> set[int]:
+    """The topics of the rules my earlier corrections, in this language, were tagged with."""
+    rows = await session.scalars(
+        select(GrammarPoint.parent_id)
+        .distinct()
+        .join(CorrectionItem, CorrectionItem.grammar_point_id == GrammarPoint.id)
+        .join(Message, Message.id == CorrectionItem.correction_id)
+        .join(Conversation, Conversation.id == Message.conversation_id)
+        .where(Conversation.user_language_id == user_language_id)
+    )
+    return {topic for topic in rows if topic is not None}
 
 
 async def _save(

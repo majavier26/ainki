@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.pool import NullPool  # noqa: E402
 
 from app import corrections  # noqa: E402
-from app.db import get_session, get_session_factory  # noqa: E402
+from app.db import SessionFactory, get_session, get_session_factory  # noqa: E402
 from app.gloss import job as gloss_job  # noqa: E402
 from app.llm import get_llm, get_optional_llm  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -95,6 +95,17 @@ def settings() -> Settings:
 @pytest.fixture
 def llm() -> FakeLLM:
     return FakeLLM()
+
+
+@pytest.fixture
+def session_factory(session: AsyncSession) -> SessionFactory:
+    """For a job run straight from a test: it saves through the test's session."""
+
+    @asynccontextmanager
+    async def factory() -> AsyncIterator[AsyncSession]:
+        yield session
+
+    return factory
 
 
 @pytest.fixture

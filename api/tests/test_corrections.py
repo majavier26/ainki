@@ -4,8 +4,7 @@ thread's correction and Explain my mistake."""
 import json
 import logging
 import uuid
-from collections.abc import AsyncIterator, Coroutine
-from contextlib import asynccontextmanager
+from collections.abc import Coroutine
 from pathlib import Path
 from typing import Any
 
@@ -59,15 +58,6 @@ async def recorded(session: AsyncSession, name: str) -> CorrectionAnswer:
         if isinstance(new_rule.get('topic'), str):
             new_rule['topic'] = await rule_id(session, new_rule['topic'], topic=True)
     return CorrectionAnswer.model_validate(data)
-
-
-@pytest.fixture
-def session_factory(session: AsyncSession) -> SessionFactory:
-    @asynccontextmanager
-    async def factory() -> AsyncIterator[AsyncSession]:
-        yield session
-
-    return factory
 
 
 async def learner_message(
