@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { threadQuery } from '../../api/queries/conversations'
+import { useMarkExplained } from '../../api/queries/corrections'
 import { useCurrentLanguage, useSetGlossView } from '../../api/queries/currentLanguage'
 import { useSendMessage } from '../../api/queries/sendMessage'
 import { retryableMessage } from '../../domain/conversation'
@@ -15,6 +16,7 @@ export const ThreadPanel = ({ conversationId }: Props) => {
   const setGlossView = useSetGlossView()
   const { data: thread } = useSuspenseQuery(threadQuery(userLanguageId, conversationId))
   const { sending, replyText, error, send, retry } = useSendMessage(userLanguageId, conversationId)
+  const markExplained = useMarkExplained(userLanguageId, conversationId)
   const retryable = retryableMessage(thread, sending)
   // A reply this tab didn't start (it was closed mid-reply) shows as dots until it's saved
   const shownReply = replyText ?? (thread.replying ? '' : null)
@@ -37,6 +39,7 @@ export const ThreadPanel = ({ conversationId }: Props) => {
         onRetry={(message) => void retry(message)}
         lang={code}
         languageName={name}
+        onExplained={markExplained}
       />
       <Composer
         sending={sending}
