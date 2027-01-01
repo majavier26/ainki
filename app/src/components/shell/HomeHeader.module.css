@@ -6,6 +6,13 @@
   min-width: 0;
 }
 
+/* From 1024px the switcher is in the sidebar, and the streak in Home's right column */
+@media (min-width: $desktop) {
+  .header {
+    display: none;
+  }
+}
+
 .switcher {
   display: flex;
   align-items: center;

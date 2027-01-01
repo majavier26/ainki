@@ -1,5 +1,7 @@
-/* The app stays phone-width and centred on wide screens, as in the prototype */
+/* Below 1024px the app is a phone-width column, centred on a wider window. From 1024px it is
+   cards on the ground: the sidebar, the main panel and (per route) the right column. */
 $app-width: 30rem;
+$gap: 13px;
 
 .root {
   min-height: 100dvh;
@@ -22,4 +24,37 @@ $app-width: 30rem;
 .main {
   min-height: 100dvh;
   background: var(--bg);
+}
+
+.navbar {
+  border: 0;
+  background: transparent;
+}
+
+@media (min-width: $desktop) {
+  .root {
+    background: var(--lav2);
+  }
+
+  .main {
+    max-width: none;
+    margin-inline: 0;
+    padding-top: $gap;
+    padding-bottom: $gap;
+    padding-right: $gap;
+    background: transparent;
+  }
+
+  .navbar {
+    padding: $gap 0 $gap $gap;
+  }
+
+  /* The main panel: a white card the page sits in */
+  .panel {
+    min-height: calc(100dvh - 2 * $gap);
+    margin-left: $gap;
+    border-radius: 19px;
+    background: var(--card);
+    box-shadow: 0 8px 24px light-dark(rgba(91, 75, 216, 0.08), rgba(0, 0, 0, 0.3));
+  }
 }
