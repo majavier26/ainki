@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import SessionFactory
 from app.gloss.grouping import utf16_offset
-from app.gloss.tagging import TagError, Tagger, local_tagger_for
+from app.gloss.tagging import TagError, Tagger, Token, local_tagger_for
 from app.grammar_points import ensure_grammar_point, mistake_type_id
 from app.jobs import spawn
 from app.llm import LLM, LLMError
@@ -258,6 +258,65 @@ def _collapsed(text: str) -> str:
     return ' '.join(text.split())
 
 
+# feats_changed (LOCAL-0908)
+
+FeatsChanged = dict[str, list[str | None]]
+
+
+@dataclass(frozen=True)
+class FormChange:
+    """A one-word replacement that kept its lemma: the tagger's view of the new word."""
+
+    feats_changed: FeatsChanged
+    lemma: str
+    upos: str
+    feats: dict[str, str]  # the replacement's full features
+
+
+def compare_feats(old: Token, new: Token) -> FeatsChanged | None:
+    """Each feature that changed, was added or was removed, as [old, new]. None when the
+    lemmas differ or nothing changed."""
+    if old.lemma != new.lemma:
+        return None
+    changed: FeatsChanged = {
+        name: [old.feats.get(name), new.feats.get(name)]
+        for name in sorted(old.feats.keys() | new.feats.keys())
+        if old.feats.get(name) != new.feats.get(name)
+    }
+    return changed or None
+
+
+async def form_changes(
+    placed: list[PlacedChange], words: list[MessageWord], better: str, tagger: Tagger | None
+) -> dict[int, FormChange]:
+    """By item position: the replaced items whose one word became one word of the same lemma
+    with different features, compared by the tagger. Nothing for a language without one."""
+    if tagger is None:
+        return {}
+    candidates = [
+        (position, item)
+        for position, item in enumerate(placed)
+        if item.change.operation == 'replaced' and item.change.first == item.change.last
+    ]
+    if not candidates:
+        return {}
+    better_words = await number_words(better, tagger)
+    by_number = {word.w: word for word in words}
+    out: dict[int, FormChange] = {}
+    for position, item in candidates:
+        old = by_number[item.change.first].token
+        inside = [
+            w for w in better_words if item.better_start <= w.start and w.end <= item.better_end
+        ]
+        if old is None or len(inside) != 1 or inside[0].token is None:
+            continue  # a rewrite of several words: no one word to compare
+        new = inside[0].token
+        changed = compare_feats(old, new)
+        if changed is not None:
+            out[position] = FormChange(changed, new.lemma, new.upos, dict(new.feats))
+    return out
+
+
 # The job
 
 
@@ -331,12 +390,14 @@ async def _correct(
     better, placed = build_better(learner.body, words, changes)
     if _collapsed(better) == _collapsed(learner.body):
         raise CorrectionRuleError('the changes leave the message as it was')
+    forms = await form_changes(placed, words, better, tagger)
     await _save(
         session,
         message_id=message_id,
         body=learner.body,
         better=better,
         placed=placed,
+        forms=forms,
         request=request,
         language_code=learner.language_code,
         model=settings.correction_model,
@@ -406,6 +467,7 @@ async def _save(
     body: str,
     better: str,
     placed: list[PlacedChange],
+    forms: dict[int, FormChange],
     request: CorrectionRequest,
     language_code: str,
     model: str,
@@ -443,6 +505,7 @@ async def _save(
                     session, change, language_code=language_code, model=model
                 ),
                 note=change.note,
+                feats_changed=forms[position].feats_changed if position in forms else None,
             )
         )
     await session.commit()
