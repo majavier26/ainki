@@ -50,7 +50,7 @@ export const MessageList = ({
         <p className={classes.start}>Write anything in {languageName} to start.</p>
       )}
       {messages.map((message) => (
-        <MessageBubble key={message.id} role={message.role} body={message.body} lang={lang} />
+        <MessageBubble key={message.id} message={message} lang={lang} />
       ))}
       {replyText !== null && <ReplyBubble text={replyText} lang={lang} />}
       {retryable && (
