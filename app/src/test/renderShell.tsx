@@ -13,6 +13,7 @@ import { toMe } from '../api/adapters/me'
 import { keys } from '../api/keys'
 import { Shell } from '../components/shell/Shell'
 import type { Me } from '../domain/user'
+import { colorSchemeManager } from '../colorScheme'
 import { theme } from '../theme'
 import { meRow } from './fixtures'
 
@@ -69,7 +70,12 @@ export const renderShellAt = (
   })
 
   const view = render(
-    <MantineProvider theme={theme} env="test">
+    <MantineProvider
+      theme={theme}
+      env="test"
+      defaultColorScheme="auto"
+      colorSchemeManager={colorSchemeManager}
+    >
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>

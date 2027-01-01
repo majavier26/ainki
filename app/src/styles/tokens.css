@@ -35,6 +35,18 @@
   --activity-2: #a99ff7;
   --activity-3: #8579f1;
   --activity-4: #5b4bd8;
+  /* Ink on colour, the same in both themes. White on a tone circle or the primary button; dark
+     on the orange count badges, where white fails contrast (2.08:1) and this is 8.26:1 */
+  --on-tone: #ffffff;
+  --on-orange: #2c1600;
+  /* The hero circle's inner shade and highlight, and the primary button's glow */
+  --mark-shade: rgba(29, 27, 51, 0.12);
+  --mark-shine: rgba(255, 255, 255, 0.28);
+  --pri-glow: rgba(108, 92, 231, 0.3);
+  --pri-glow-strong: rgba(108, 92, 231, 0.4);
+  /* Card shadows: lavender in light, black in dark */
+  --shadow: rgba(91, 75, 216, 0.08);
+  --shadow-strong: rgba(91, 75, 216, 0.1);
 }
 
 :root[data-mantine-color-scheme='dark'] {
@@ -64,6 +76,8 @@
   --activity-2: #5446a8;
   --activity-3: #7a6cec;
   --activity-4: #b3a9ff;
+  --shadow: rgba(0, 0, 0, 0.3);
+  --shadow-strong: rgba(0, 0, 0, 0.35);
 }
 
 /* Mantine's errors in our red, which reads better on its pale fills than Mantine's own */

@@ -54,7 +54,7 @@
   padding: 0 14px;
   border-radius: 999px;
   background: var(--card);
-  box-shadow: 0 10px 30px light-dark(rgba(91, 75, 216, 0.1), rgba(0, 0, 0, 0.35));
+  box-shadow: 0 10px 30px var(--shadow-strong);
   color: var(--ink);
   font-weight: 700;
   white-space: nowrap;

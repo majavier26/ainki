@@ -5,6 +5,26 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Language app</title>
+    <!--
+      Sets the colour scheme before anything paints, so a dark-mode user never sees the light
+      theme flash: the saved Appearance choice, or the device's when it's System (auto). It does
+      what Mantine's ColorSchemeScript does, which only works in server-rendered apps. The key
+      must match COLOR_SCHEME_KEY in src/colorScheme.ts.
+    -->
+    <script>
+      try {
+        var saved = window.localStorage.getItem('mantine-color-scheme-value')
+        var choice = saved === 'light' || saved === 'dark' ? saved : 'auto'
+        var scheme =
+          choice !== 'auto'
+            ? choice
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+        document.documentElement.setAttribute('data-mantine-color-scheme', scheme)
+        document.documentElement.style.colorScheme = scheme
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

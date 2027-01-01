@@ -5,7 +5,7 @@
   padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
   background: var(--card);
   border-radius: 24px 24px 0 0;
-  box-shadow: 0 -6px 24px light-dark(rgba(91, 75, 216, 0.08), rgba(0, 0, 0, 0.3));
+  box-shadow: 0 -6px 24px var(--shadow);
 }
 
 .tab {
@@ -47,9 +47,7 @@
   padding: 0 5px;
   border-radius: 999px;
   background: var(--orange);
-  /* Light --peachink (#2c1600) in both themes, as in the prototype. White on the orange fails
-     contrast (2.08:1), and so does dark --peachink (#ffd9b3, 1.57:1). This one is 8.26:1. */
-  color: #2c1600;
+  color: var(--on-orange);
   font-size: 12px;
   font-weight: 800;
   line-height: 18px;

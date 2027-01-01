@@ -35,3 +35,22 @@ describe('the type scale', () => {
     }
   })
 })
+
+// Every colour comes from the palette in styles/tokens.css, which has a light and a dark value,
+// so no component can stay light in dark mode
+const TOKENS = join('styles', 'tokens.css')
+const FIXED_COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|light-dark)\(/i
+
+const components: [string, string][] = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+  .filter((file: string) => file.endsWith('.tsx'))
+  .map((file): [string, string] => [file, readFileSync(join(SRC, file), 'utf8')])
+
+describe('colours', () => {
+  it.each(sheets.filter(([file]) => file !== TOKENS))('%s uses only palette tokens', (_, css) => {
+    expect(css).not.toMatch(FIXED_COLOUR)
+  })
+
+  it.each(components)('%s sets no fixed colour', (_, source) => {
+    expect(source).not.toMatch(FIXED_COLOUR)
+  })
+})

@@ -1,7 +1,7 @@
 .card {
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 8px 24px light-dark(rgba(91, 75, 216, 0.08), rgba(0, 0, 0, 0.3));
+  box-shadow: 0 8px 24px var(--shadow);
 }
 
 .stats {
