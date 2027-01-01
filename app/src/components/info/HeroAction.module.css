@@ -18,7 +18,7 @@
 .title {
   margin: 0;
   color: var(--ink);
-  font-size: 28px;
+  font-size: var(--fs-title);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -27,6 +27,7 @@
 .line {
   margin: 6px 0 0;
   color: var(--muted);
+  font-size: var(--fs-body);
 }
 
 /* The coloured circle, with a soft highlight and a shadow along its bottom */
@@ -36,8 +37,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 84px;
-  height: 84px;
+  width: var(--hero-mark);
+  height: var(--hero-mark);
   overflow: hidden;
   border-radius: 50%;
   color: #fff;
@@ -72,7 +73,7 @@
 }
 
 .start {
-  min-height: 56px;
+  min-height: var(--hero-start);
 }
 
 .xp {
@@ -83,6 +84,11 @@
 
 .divider {
   height: 1px;
-  margin: 2px -16px 0;
+  margin: 2px calc(-1 * var(--page-x)) 0;
   background: var(--line);
+}
+
+.markIcon {
+  width: var(--hero-icon);
+  height: var(--hero-icon);
 }

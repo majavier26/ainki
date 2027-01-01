@@ -48,7 +48,7 @@ export const HeroAction = ({ title, line, tone, icon: ToneIcon, start, startRef 
           <p className={classes.line}>{line}</p>
         </div>
         <span className={`${classes.mark} ${classes[tone]}`} aria-hidden>
-          <ToneIcon size={42} stroke={1.75} />
+          <ToneIcon className={classes.markIcon} stroke={1.75} />
         </span>
       </div>
       {start?.kind === 'link' && (

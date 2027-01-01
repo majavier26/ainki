@@ -1,0 +1,37 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+// Every stylesheet in the app, as written. This test reads files, so it lives outside src/ with
+// Node's types (tsconfig.node.json)
+const SRC = join(import.meta.dirname, '..', 'src')
+const sheets: [string, string][] = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+  .filter((file: string) => file.endsWith('.css'))
+  .map((file): [string, string] => [
+    relative(SRC, join(SRC, file)),
+    readFileSync(join(SRC, file), 'utf8'),
+  ])
+
+/** Each px font size a sheet sets, directly or through a font-size token */
+const fontSizes = (css: string): number[] =>
+  [
+    ...css.matchAll(/(?:font-size|--fs-[\w-]+|--mantine-font-size-\w+)\s*:\s*(\d+(?:\.\d+)?)px/g),
+  ].map((match): number => Number(match[1]))
+
+describe('the type scale', () => {
+  it('reads every stylesheet', () => {
+    expect(sheets.length).toBeGreaterThan(10)
+  })
+
+  it.each(sheets)('%s has no text under 12px', (_, css) => {
+    expect(fontSizes(css).filter((px) => px < 12)).toEqual([])
+  })
+
+  // The desktop sizes are real sizes, not a shrunk phone. (transform: scale() stays allowed for
+  // animating one element, like the round button popping in.)
+  it('never sizes the page with zoom', () => {
+    for (const [, css] of sheets) {
+      expect(css).not.toMatch(/\bzoom\s*:/)
+    }
+  })
+})

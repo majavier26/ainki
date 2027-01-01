@@ -19,7 +19,7 @@ $app-width: 30rem;
 
 .title {
   margin: 0 0 20px;
-  font-size: 26px;
+  font-size: var(--fs-title);
   font-weight: 800;
   color: var(--ink);
 }

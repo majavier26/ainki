@@ -1,7 +1,6 @@
 /* Below the desktop breakpoint the app is the phone layout: hide the scrollbars, as phones do.
-   Pages still scroll by touch, wheel and keyboard. S0.5-02 moves 1024px to the one shared
-   breakpoint definition. */
-@media (max-width: 1023.98px) {
+   Pages still scroll by touch, wheel and keyboard. */
+@media not all and (min-width: $desktop) {
   html,
   * {
     scrollbar-width: none;
