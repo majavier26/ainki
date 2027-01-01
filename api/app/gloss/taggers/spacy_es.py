@@ -50,7 +50,7 @@ def _sentence(span: Any) -> TaggedSentence | None:
             text=t.text,
             start=t.idx - offset,
             end=t.idx - offset + len(t.text),
-            lemma=unicodedata.normalize('NFC', t.lemma_),
+            lemma=_lemma(t),
             upos=t.pos_,
             feats=t.morph.to_dict(),
             head=None if t.head.i == t.i else number.get(t.head.i),
@@ -59,6 +59,13 @@ def _sentence(span: Any) -> TaggedSentence | None:
         for n, t in enumerate(kept)
     ]
     return TaggedSentence(text=text, tokens=tokens, parsed=True)
+
+
+def _lemma(token: Any) -> str:
+    """spaCy gives a verb with a pronoun attached the lemma of both (`sacarlo`: `sacar él`).
+    The word's base form is the verb's."""
+    lemma = unicodedata.normalize('NFC', token.lemma_)
+    return lemma.split(' ')[0] if token.pos_ in {'VERB', 'AUX'} else lemma
 
 
 @cache

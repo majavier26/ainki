@@ -111,3 +111,9 @@ async def test_the_model_fallback_refuses_a_feature_without_one_equals() -> None
 
     with pytest.raises(TagError, match='Name=Value'):
         await tagger.tag('𠮷野家で食べた。')
+
+
+async def test_spacy_keeps_only_the_verb_in_the_base_form_of_a_verb_with_a_pronoun() -> None:
+    (sentence,) = await spanish_tagger().tag('No intentes sacarlo tú.')
+
+    assert {t.text: t.lemma for t in sentence.tokens}['sacarlo'] == 'sacar'
