@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { z } from 'zod'
 import { apiFetch, apiStream, ApiError } from '../../api/http'
@@ -285,5 +285,161 @@ describe('ThreadView gloss view and Translate', () => {
 
     expect(await screen.findByRole('button', { name: 'los' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Translate' })).not.toBeInTheDocument()
+  })
+})
+
+describe('ThreadView Add to cards', () => {
+  const NOTE_ID = '00000000-0000-4000-8000-00000000e001'
+  const andén = (start: number) => ({
+    start,
+    end: start + 5,
+    gloss: 'platform',
+    lexeme: 7,
+    sense: 70,
+    feats: {},
+  })
+  // El andén. Otro andén. The same word and meaning in two sentences
+  const glossed: MessageRow = {
+    ...reply,
+    body: 'El andén. Otro andén.',
+    gloss_status: 'done',
+    sentences: [
+      {
+        id: 1,
+        language_code: 'es',
+        text: 'El andén.',
+        position: 0,
+        segments: [
+          {
+            id: 's1',
+            gloss: 'the platform',
+            feats: {},
+            words: [{ start: 0, end: 2, gloss: 'the', feats: {} }, andén(3)],
+          },
+        ],
+      },
+      {
+        id: 2,
+        language_code: 'es',
+        text: 'Otro andén.',
+        position: 1,
+        segments: [
+          {
+            id: 's1',
+            gloss: 'another',
+            feats: {},
+            words: [{ start: 0, end: 4, gloss: 'another', feats: {} }],
+          },
+          { id: 's2', gloss: 'platform', feats: {}, words: [andén(5)] },
+        ],
+      },
+    ],
+    new_terms: [],
+  }
+  const sense = (saved: boolean) => ({
+    id: 70,
+    lexeme_id: 7,
+    lemma: 'andén',
+    upos: 'NOUN',
+    noun_class_hint: 'el',
+    glosses: ['platform'],
+    saved,
+  })
+
+  /** Answers or fails the save when the test says so */
+  let save: { resolve: () => void; reject: (error: Error) => void }
+
+  const serve = (saved: boolean) => {
+    const thread = { ...threadRow([hola, glossed]), senses: [sense(saved)] }
+    vi.mocked(apiFetch).mockImplementation(async (path: string, schema: z.ZodType) => {
+      if (path === `/api/conversations/${CHAT_ID}`) return schema.parse(thread)
+      if (path === '/api/word-lookups') return undefined
+      if (path === '/api/notes') {
+        return new Promise((resolve, reject) => {
+          save = {
+            resolve: () =>
+              resolve(schema.parse({ id: NOTE_ID, front: 'el andén', back: 'platform' })),
+            reject,
+          }
+        })
+      }
+      throw new Error(`Unexpected call to ${path}`)
+    })
+  }
+
+  const openBubble = async (index: number) => {
+    const words = await screen.findAllByRole('button', { name: 'andén' })
+    const word = words[index]
+    if (!word) throw new Error(`no andén number ${index}`)
+    fireEvent.click(word)
+    return screen.findByRole('dialog')
+  }
+
+  const calls = (to: string) => vi.mocked(apiFetch).mock.calls.filter(([path]) => path === to)
+  const notePosts = () => calls('/api/notes')
+  const threadReads = () => calls(`/api/conversations/${CHAT_ID}`).length
+
+  it('posts the sentence, word and meaning, then every bubble for that meaning says Saved', async () => {
+    serve(false)
+    renderThread()
+    const bubble = await openBubble(0)
+
+    fireEvent.click(within(bubble).getByRole('button', { name: 'Add to cards' }))
+
+    const saving = await within(bubble).findByRole('button', { name: 'Saving…' })
+    expect(saving).toBeDisabled()
+    expect(notePosts()).toEqual([
+      [
+        '/api/notes',
+        expect.anything(),
+        { method: 'POST', json: { sentence_id: 1, lexeme_id: 7, sense_id: 70 } },
+      ],
+    ])
+    await act(async () => save.resolve())
+    const done = await within(bubble).findByRole('button', { name: 'Saved' })
+    expect(done).toBeDisabled()
+    expect(done).toHaveAttribute('aria-pressed', 'true')
+
+    // The other sentence's andén, with no refetch
+    const reads = threadReads()
+    const other = await openBubble(1)
+    expect(within(other).getByRole('button', { name: 'Saved' })).toBeDisabled()
+    expect(threadReads()).toBe(reads)
+  })
+
+  it('a meaning already saved shows Saved, which cannot be pressed', async () => {
+    serve(true)
+    renderThread()
+    const bubble = await openBubble(0)
+
+    const done = within(bubble).getByRole('button', { name: 'Saved' })
+    expect(done).toBeDisabled()
+    expect(done).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(done)
+    expect(notePosts()).toEqual([])
+  })
+
+  it('a failed save shows the error line and the button again', async () => {
+    serve(false)
+    renderThread()
+    const bubble = await openBubble(0)
+    fireEvent.click(within(bubble).getByRole('button', { name: 'Add to cards' }))
+    await waitFor(() => expect(notePosts()).toHaveLength(1))
+
+    await act(async () => save.reject(new ApiError(500, 'Server error')))
+
+    expect(await within(bubble).findByRole('alert')).toHaveTextContent("Couldn't save. Try again.")
+    const again = within(bubble).getByRole('button', { name: 'Add to cards' })
+    expect(again).toBeEnabled()
+    expect(again).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('a word with no meaning has no Add to cards', async () => {
+    serve(false)
+    renderThread()
+    fireEvent.click(await screen.findByRole('button', { name: 'El' }))
+
+    const bubble = await screen.findByRole('dialog')
+    expect(within(bubble).queryByRole('button', { name: 'Add to cards' })).not.toBeInTheDocument()
   })
 })

@@ -41,6 +41,7 @@ const sense = (
   reading: null,
   literal: null,
   glosses,
+  saved: false,
   ...extra,
 })
 

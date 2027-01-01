@@ -102,6 +102,7 @@ describe('toThread', () => {
           upos: 'NOUN',
           noun_class_hint: 'la',
           glosses: ['truth'],
+          saved: true,
         },
       ],
     })
@@ -114,6 +115,7 @@ describe('toThread', () => {
       reading: null,
       literal: null,
       glosses: ['truth'],
+      saved: true,
     })
   })
 })

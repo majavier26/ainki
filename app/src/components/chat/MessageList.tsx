@@ -8,6 +8,7 @@ import classes from './Chat.module.css'
 import { ExplainMistakeDialog } from './ExplainMistakeDialog'
 import { MessageBubble } from './MessageBubble'
 import { ReplyBubble } from './ReplyBubble'
+import type { BubbleActions } from './SentenceText'
 import { useGlossBubble } from './useGlossBubble'
 
 type Props = {
@@ -23,6 +24,8 @@ type Props = {
   onRetry: (message: Message) => void
   lang: string
   languageName: string
+  /** Add to cards in each word's bubble */
+  bubbleActions?: BubbleActions
   /** Records the first time Explain my mistake opens for a message */
   onExplained: (messageId: string) => void
 }
@@ -40,6 +43,7 @@ export const MessageList = ({
   onRetry,
   lang,
   languageName,
+  bubbleActions,
   onExplained,
 }: Props) => {
   const scroller = useRef<HTMLDivElement>(null)
@@ -91,6 +95,7 @@ export const MessageList = ({
           view={view}
           translated={translated.has(message.id)}
           onToggleTranslation={toggleTranslation}
+          actions={bubbleActions}
           onExplain={openExplain}
         />
       ))}

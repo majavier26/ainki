@@ -1,5 +1,6 @@
 # Import every model here so Base.metadata knows them (Alembic reads it)
 from app.models.base import Base
+from app.models.cards import Card, Note
 from app.models.chat import Conversation, Message
 from app.models.corrections import Correction, CorrectionItem, GrammarPoint, MistakeType
 from app.models.dictionary import (
@@ -18,6 +19,7 @@ from app.models.user import User, UserLanguage
 
 __all__ = [
     'Base',
+    'Card',
     'Conversation',
     'Correction',
     'CorrectionItem',
@@ -32,6 +34,7 @@ __all__ = [
     'LexemeSense',
     'Message',
     'MistakeType',
+    'Note',
     'Sentence',
     'SentenceLexeme',
     'SenseGloss',

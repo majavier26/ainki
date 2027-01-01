@@ -30,14 +30,22 @@
 
 .word {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 7px 0;
   border-top: 1px solid var(--line);
 
   &:first-child {
     border-top: 0;
   }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
 }
 
 .label {

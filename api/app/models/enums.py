@@ -84,3 +84,28 @@ MistakeCode = Literal[
     'form', 'agreement', 'word_choice', 'function_word', 'order', 'spelling', 'naturalness'
 ]
 MISTAKE_CODES: tuple[MistakeCode, ...] = get_args(MistakeCode)
+
+
+class NoteSource(StrEnum):
+    chat = 'chat'
+    roleplay = 'roleplay'
+    news = 'news'
+    deck = 'deck'
+    manual = 'manual'
+
+
+class CardDirection(StrEnum):
+    recognize = 'recognize'
+    produce = 'produce'
+
+
+class CardState(StrEnum):
+    new = 'new'
+    learning = 'learning'
+    review = 'review'
+    relearning = 'relearning'
+
+
+note_source = pg_enum(NoteSource, 'note_source')
+card_direction = pg_enum(CardDirection, 'card_direction')
+card_state = pg_enum(CardState, 'card_state')

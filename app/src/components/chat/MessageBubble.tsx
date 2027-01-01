@@ -6,6 +6,7 @@ import classes from './Chat.module.css'
 import { CorrectionNote } from './CorrectionNote'
 import noteClasses from './CorrectionNote.module.css'
 import { GlossedReply } from './GlossedReply'
+import type { BubbleActions } from './SentenceText'
 import type { BubbleControls } from './useGlossBubble'
 
 type Props = {
@@ -17,6 +18,8 @@ type Props = {
   /** Whether this reply shows its translation under it */
   translated: boolean
   onToggleTranslation: (messageId: string) => void
+  /** Add to cards in each word's bubble */
+  actions?: BubbleActions
   /** Opens Explain my mistake for one of my corrected messages */
   onExplain: (message: LearnerMessage) => void
 }
@@ -35,6 +38,7 @@ export const MessageBubble = ({
   view,
   translated,
   onToggleTranslation,
+  actions,
   onExplain,
 }: Props) => {
   if (message.role === 'learner' && message.correction) {
@@ -68,6 +72,7 @@ export const MessageBubble = ({
           senses={senses}
           bubble={bubble}
           view={view}
+          actions={actions}
         />
         {translated && translation && (
           <span className={classes.translation} lang="en">

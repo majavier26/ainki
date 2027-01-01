@@ -93,6 +93,7 @@ const toSense = (row: SenseRow): Sense => ({
   reading: row.reading ?? null,
   literal: row.literal ?? null,
   glosses: row.glosses,
+  saved: row.saved,
 })
 
 export const toThread = (row: ThreadRow): Thread => ({

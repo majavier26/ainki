@@ -130,6 +130,49 @@ describe('The chat at the two sizes', () => {
     expect(within(second).getByText('cherry tree')).toBeInTheDocument()
   })
 
+  it("Save on a new word posts its row's sentence, then says Saved", async () => {
+    const thread: ThreadRow = {
+      id: CHAT_ID,
+      title: 'Planning a trip',
+      messages: [glossed],
+      senses: [
+        { id: 11, lexeme_id: 1, lemma: 'florecer', upos: 'VERB', glosses: ['bloom'], saved: true },
+      ],
+      replying: false,
+    }
+    vi.mocked(apiFetch).mockImplementation(async (path: string, schema: z.ZodType) => {
+      if (path === `/api/conversations/${CHAT_ID}`) return schema.parse(thread)
+      if (path === '/api/notes') {
+        return schema.parse({
+          id: '00000000-0000-4000-8000-00000000e001',
+          front: 'el cerezo',
+          back: 'cherry tree',
+        })
+      }
+      throw new Error(`Unexpected call to ${path}`)
+    })
+    setViewport('desktop')
+    renderThread()
+
+    const column = await screen.findByRole('complementary', { name: 'Details' })
+    const [first, second] = within(column).getAllByRole('listitem')
+    if (!first || !second) throw new Error('expected two words')
+    // florecer is already saved
+    expect(within(first).getByRole('button', { name: 'Saved' })).toBeDisabled()
+
+    fireEvent.click(within(second).getByRole('button', { name: 'Save' }))
+
+    expect(await within(second).findByRole('button', { name: 'Saved' })).toBeDisabled()
+    expect(apiFetch).toHaveBeenCalledWith(
+      '/api/notes',
+      expect.anything(),
+      expect.objectContaining({
+        method: 'POST',
+        json: { sentence_id: SENTENCE_ID, lexeme_id: 2, sense_id: 21 },
+      }),
+    )
+  })
+
   it('polls while a reply is being glossed, then lists its new words and stops', async () => {
     let glossedYet = false
     vi.mocked(apiFetch).mockImplementation(async (path: string, schema: z.ZodType) => {

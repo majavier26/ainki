@@ -91,6 +91,8 @@ class SenseOut(BaseModel):
     reading: str | None = None
     literal: str | None = None  # idioms only
     glosses: list[str]  # in users.gloss_language, in position order
+    # I have a live word note for this word and meaning in this language (S1-05)
+    saved: bool = False
 
 
 class Thread(BaseModel):

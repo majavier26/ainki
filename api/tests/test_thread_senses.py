@@ -59,6 +59,7 @@ async def test_two_sentences_sharing_a_sense_list_it_once(
             'upos': 'NOUN',
             'noun_class_hint': 'la',
             'glosses': ['truth', 'fact'],
+            'saved': False,
         }
     ]
 

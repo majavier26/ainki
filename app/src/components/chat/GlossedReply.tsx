@@ -3,7 +3,7 @@ import { replyParts } from '../../domain/render'
 import type { Sense } from '../../domain/conversation'
 import type { Sentence } from '../../domain/sentence'
 import type { GlossView } from '../../domain/user'
-import { SentenceText } from './SentenceText'
+import { type BubbleActions, SentenceText } from './SentenceText'
 import type { BubbleControls } from './useGlossBubble'
 
 type Props = {
@@ -12,10 +12,11 @@ type Props = {
   senses: ReadonlyMap<number, Sense>
   bubble: BubbleControls
   view: GlossView
+  actions?: BubbleActions
 }
 
 /** A glossed reply: its sentences underlined by meaning group, with the reply's own spacing. */
-export const GlossedReply = ({ body, sentences, senses, bubble, view }: Props) => (
+export const GlossedReply = ({ body, sentences, senses, bubble, view, actions }: Props) => (
   <>
     {replyParts(body, sentences).map((part, index) =>
       part.kind === 'gap' ? (
@@ -27,6 +28,7 @@ export const GlossedReply = ({ body, sentences, senses, bubble, view }: Props) =
           senses={senses}
           bubble={bubble}
           view={view}
+          actions={actions}
         />
       ),
     )}

@@ -1,0 +1,12 @@
+.save {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--red);
+}
