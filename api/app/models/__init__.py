@@ -14,6 +14,7 @@ from app.models.dictionary import (
 )
 from app.models.language import Language
 from app.models.lookup import WordLookup
+from app.models.review import ReviewLog
 from app.models.sentence import LexemeExposure, Sentence, SentenceLexeme
 from app.models.user import User, UserLanguage
 
@@ -35,6 +36,7 @@ __all__ = [
     'Message',
     'MistakeType',
     'Note',
+    'ReviewLog',
     'Sentence',
     'SentenceLexeme',
     'SenseGloss',

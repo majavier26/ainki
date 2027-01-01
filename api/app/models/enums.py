@@ -109,3 +109,20 @@ class CardState(StrEnum):
 note_source = pg_enum(NoteSource, 'note_source')
 card_direction = pg_enum(CardDirection, 'card_direction')
 card_state = pg_enum(CardState, 'card_state')
+
+
+class ExerciseType(StrEnum):
+    """How a review was asked (S2-01). inflect drills a form skill (S2-04), never a card."""
+
+    flashcard = 'flashcard'
+    choose = 'choose'
+    choose_reverse = 'choose_reverse'
+    match = 'match'
+    build_to_english = 'build_to_english'
+    build_to_target = 'build_to_target'
+    fill_blank = 'fill_blank'
+    type_answer = 'type_answer'
+    inflect = 'inflect'
+
+
+exercise_type = pg_enum(ExerciseType, 'exercise_type')

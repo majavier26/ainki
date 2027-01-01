@@ -1,9 +1,29 @@
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Conversation, Lexeme, LexemeSense, Message, User, UserLanguage
-from app.models.enums import Cefr, GlossStatus, LexemeKind, MessageRole
+from app.models import (
+    Card,
+    Conversation,
+    Lexeme,
+    LexemeSense,
+    Message,
+    Note,
+    ReviewLog,
+    User,
+    UserLanguage,
+)
+from app.models.enums import (
+    CardDirection,
+    CardState,
+    Cefr,
+    ExerciseType,
+    GlossStatus,
+    LexemeKind,
+    MessageRole,
+    NoteSource,
+)
 
 
 async def make_user(session: AsyncSession, **overrides: Any) -> User:
@@ -96,3 +116,47 @@ async def make_message(
     await session.flush()
     await session.refresh(message)
     return message
+
+
+async def make_note(session: AsyncSession, user_language: UserLanguage, **overrides: Any) -> Note:
+    """A manual note with its two cards, as S1-05 makes them: new and due now."""
+    fields: dict[str, Any] = {
+        'user_language_id': user_language.id,
+        'front': 'el andén',
+        'back': 'platform',
+        'source': NoteSource.manual,
+        **overrides,
+    }
+    note = Note(**fields)
+    session.add(note)
+    await session.flush()
+    session.add_all(
+        Card(note_id=note.id, direction=direction)
+        for direction in (CardDirection.recognize, CardDirection.produce)
+    )
+    await session.flush()
+    return note
+
+
+async def cards_of(session: AsyncSession, note: Note) -> dict[CardDirection, Card]:
+    rows = await session.scalars(select(Card).where(Card.note_id == note.id))
+    return {card.direction: card for card in rows}
+
+
+async def make_review_log(session: AsyncSession, card: Card, **overrides: Any) -> ReviewLog:
+    """A first answer to a new card, unless overridden."""
+    fields: dict[str, Any] = {
+        'card_id': card.id,
+        'rating': 3,
+        'exercise': ExerciseType.flashcard,
+        'elapsed_days': 0.0,
+        'state_before': CardState.new,
+        'state_after': CardState.learning,
+        'stability_after': 2.3,
+        'difficulty_after': 2.1,
+        **overrides,
+    }
+    log = ReviewLog(**fields)
+    session.add(log)
+    await session.flush()
+    return log
