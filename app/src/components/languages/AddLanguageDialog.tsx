@@ -1,6 +1,6 @@
 import { Center, Loader, Modal } from '@mantine/core'
 import { Suspense } from 'react'
-import { LanguageLevelForm } from '../languages/LanguageLevelForm'
+import { LanguageLevelForm } from './LanguageLevelForm'
 
 type Props = {
   opened: boolean
@@ -9,7 +9,11 @@ type Props = {
   takenCodes: readonly string[]
 }
 
-export const AddLanguageModal = ({ opened, onClose, takenCodes }: Props) => (
+/**
+ * Add a language: pick one and my level. Opened from the end of the language menu and from
+ * Profile. A centred dialog for now; S0.5-02 makes it a bottom sheet on the phone.
+ */
+export const AddLanguageDialog = ({ opened, onClose, takenCodes }: Props) => (
   <Modal opened={opened} onClose={onClose} title="Add a language" centered>
     <Suspense
       fallback={
