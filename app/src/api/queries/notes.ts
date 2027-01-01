@@ -40,6 +40,8 @@ export const useCreateNote = (userLanguageId: string, conversationId: string) =>
       queryClient.setQueryData<Thread>(key, (thread) =>
         thread ? markSaved(thread, target.senseId) : thread,
       )
+      // A saved word adds two new cards. A repeat save (200) adds none, but the refetch is cheap
+      void queryClient.invalidateQueries({ queryKey: keys.reviewSummary(userLanguageId) })
     },
   })
 }

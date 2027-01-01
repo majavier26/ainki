@@ -12,6 +12,7 @@ from app.routers import (
     languages,
     me,
     notes,
+    review,
     user_languages,
     word_lookups,
 )
@@ -60,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         word_lookups.router,
         corrections.router,
         notes.router,
+        review.router,
     ):
         app.include_router(router, prefix='/api')
     return app

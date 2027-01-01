@@ -8,6 +8,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "es-core-news-md",
     "fastapi>=0.168.1",
+    "fsrs>=6.3.5,<7",
     "itsdangerous>=2.2.0",
     "openai>=3.77.0",
     "pwdlib[argon2]>=0.4.2",

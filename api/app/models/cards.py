@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    SmallInteger,
     Text,
     UniqueConstraint,
     func,
@@ -101,6 +102,7 @@ class Card(Base):
         UniqueConstraint('note_id', 'direction'),
         CheckConstraint('reps >= 0', name='reps_not_negative'),
         CheckConstraint('lapses >= 0', name='lapses_not_negative'),
+        CheckConstraint('step >= 0', name='step_not_negative'),
         # The review queue (S2-01)
         Index('ix_cards_due_at', 'due_at'),
     )
@@ -109,6 +111,8 @@ class Card(Base):
     note_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('notes.id', ondelete='CASCADE'))
     direction: Mapped[CardDirection] = mapped_column(card_direction)
     state: Mapped[CardState] = mapped_column(card_state, server_default=CardState.new.value)
+    # The fsrs learning or relearning step; null for new and review cards (S2-01)
+    step: Mapped[int | None] = mapped_column(SmallInteger)
     stability: Mapped[float | None] = mapped_column(REAL)
     difficulty: Mapped[float | None] = mapped_column(REAL)
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

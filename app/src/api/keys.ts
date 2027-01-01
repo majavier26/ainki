@@ -8,4 +8,5 @@ export const keys = {
   conversations: (userLanguageId: string) => ['conversations', userLanguageId] as const,
   thread: (userLanguageId: string, conversationId: string) =>
     ['conversations', userLanguageId, conversationId] as const,
+  reviewSummary: (userLanguageId: string) => ['review-summary', userLanguageId] as const,
 }
