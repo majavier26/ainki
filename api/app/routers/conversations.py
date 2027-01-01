@@ -13,8 +13,8 @@ from app.chat import (
     recent_history,
     save_learner_message,
 )
-from app.claude import ClaudeDep
 from app.db import SessionFactory, get_session_factory
+from app.llm import LLMDep
 from app.me import CurrentUserLanguage
 from app.models import Conversation, Language, Message, User, UserLanguage
 from app.prompts.chat import chat_system_prompt
@@ -126,7 +126,7 @@ async def send_message(
     body: SendMessage,
     user: CurrentUser,
     session: Session,
-    claude: ClaudeDep,
+    llm: LLMDep,
     session_factory: Annotated[SessionFactory, Depends(get_session_factory)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> StreamingResponse:
@@ -153,7 +153,7 @@ async def send_message(
     if is_replying(conversation.id):
         raise HTTPException(status.HTTP_409_CONFLICT, A_REPLY_IS_BEING_WRITTEN)
     queue, _task = start_reply(
-        claude=claude,
+        llm=llm,
         session_factory=session_factory,
         conversation_id=conversation.id,
         system=chat_system_prompt(language.name, user_language.level),
