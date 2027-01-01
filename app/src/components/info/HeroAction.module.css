@@ -1,17 +1,15 @@
 .hero {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.row {
-  display: flex;
+  display: grid;
+  grid-template-areas:
+    'text mark'
+    'start start';
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 18px 16px;
 }
 
 .text {
-  flex: 1;
+  grid-area: text;
   min-width: 0;
 }
 
@@ -32,6 +30,7 @@
 
 /* The coloured circle, with a soft highlight and a shadow along its bottom */
 .mark {
+  grid-area: mark;
   position: relative;
   display: flex;
   flex-shrink: 0;
@@ -73,7 +72,27 @@
 }
 
 .start {
+  grid-area: start;
+  width: 100%;
   min-height: var(--hero-start);
+}
+
+/* From 1024px: Start under the text at its own width, the circle on the right of both */
+@media (min-width: $desktop) {
+  .hero {
+    grid-template-areas:
+      'text mark'
+      'start mark';
+    row-gap: 18px;
+    column-gap: 19px;
+  }
+
+  .start {
+    justify-self: start;
+    align-self: start;
+    width: auto;
+    box-shadow: 0 6px 16px rgba(108, 92, 231, 0.3);
+  }
 }
 
 .xp {

@@ -1,7 +1,8 @@
 import { MantineProvider } from '@mantine/core'
 import { IconCards } from '@tabler/icons-react'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setViewport } from '../../test/viewport'
 import { theme } from '../../theme'
 import { InfoPage } from './InfoPage'
 
@@ -93,5 +94,26 @@ describe('InfoPage', () => {
 
     expect(observers).toHaveLength(0)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+})
+
+describe('InfoPage from 1024px', () => {
+  it('puts a small Start in the bar, and has no round button', () => {
+    setViewport('desktop')
+    renderPage()
+    report(true)
+
+    const bar = screen.getByRole('banner')
+    expect(within(bar).getByRole('button', { name: 'Start · +8 XP' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Start, plus 8 XP' })).not.toBeInTheDocument()
+  })
+
+  it('has no Start in the bar below 1024px: the round button has it', () => {
+    renderPage()
+    report(true)
+
+    const bar = screen.getByRole('banner')
+    expect(within(bar).queryByRole('button', { name: /Start/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start, plus 8 XP' })).toBeInTheDocument()
   })
 })

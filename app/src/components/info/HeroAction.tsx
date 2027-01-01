@@ -1,8 +1,7 @@
-import { Button } from '@mantine/core'
 import type { Icon } from '@tabler/icons-react'
-import { Link } from '@tanstack/react-router'
 import type { Ref } from 'react'
 import classes from './HeroAction.module.css'
+import { StartButton } from './StartButton'
 
 /** The colour of each area: practice orange, chats purple, news pink */
 export type Tone = 'chats' | 'news' | 'practice'
@@ -24,59 +23,24 @@ type Props = {
   startRef?: Ref<HTMLElement>
 }
 
-const StartLabel = ({ start }: { start: StartAction }) => (
-  <>
-    {start.label}
-    {start.xp ? (
-      <>
-        {' '}
-        <span className={classes.xp}>· +{start.xp} XP</span>
-      </>
-    ) : null}
-  </>
-)
-
-/** The top of an info page: a title, one line, a coloured circle and Start. */
+/**
+ * The top of an info page: a title, one line, a coloured circle and Start. On the phone Start
+ * spans the width below; from 1024px it sits under the text at its own width, with the circle
+ * on the right. One layout, placed by CSS grid.
+ */
 export const HeroAction = ({ title, line, tone, icon: ToneIcon, start, startRef }: Props) => (
   <>
     <section className={classes.hero} aria-labelledby="hero-title">
-      <div className={classes.row}>
-        <div className={classes.text}>
-          <h1 id="hero-title" className={classes.title}>
-            {title}
-          </h1>
-          <p className={classes.line}>{line}</p>
-        </div>
-        <span className={`${classes.mark} ${classes[tone]}`} aria-hidden>
-          <ToneIcon className={classes.markIcon} stroke={1.75} />
-        </span>
+      <div className={classes.text}>
+        <h1 id="hero-title" className={classes.title}>
+          {title}
+        </h1>
+        <p className={classes.line}>{line}</p>
       </div>
-      {start?.kind === 'link' && (
-        <Button
-          component={Link}
-          to={start.to}
-          ref={startRef as Ref<HTMLAnchorElement>}
-          className={classes.start}
-          size="lg"
-          radius="xl"
-          fullWidth
-        >
-          <StartLabel start={start} />
-        </Button>
-      )}
-      {start?.kind === 'button' && (
-        <Button
-          ref={startRef as Ref<HTMLButtonElement>}
-          onClick={start.onClick}
-          disabled={start.disabled}
-          className={classes.start}
-          size="lg"
-          radius="xl"
-          fullWidth
-        >
-          <StartLabel start={start} />
-        </Button>
-      )}
+      <span className={`${classes.mark} ${classes[tone]}`} aria-hidden>
+        <ToneIcon className={classes.markIcon} stroke={1.75} />
+      </span>
+      {start && <StartButton start={start} size="lg" className={classes.start} ref={startRef} />}
     </section>
     <div className={classes.divider} aria-hidden />
   </>

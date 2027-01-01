@@ -91,6 +91,26 @@ $app-width: 30rem;
   visibility: visible;
 }
 
+/* From 1024px: the page keeps to 800px of content, and the bar spans only the main panel,
+   below its top edge, using the offsets Mantine's AppShell sets for the sidebar and column */
+@media (min-width: $desktop) {
+  .page {
+    max-width: calc(800px + 2 * var(--page-x));
+  }
+
+  .bar {
+    top: 13px;
+    right: calc(var(--app-shell-aside-offset, 0px) + 13px);
+    left: calc(var(--app-shell-navbar-offset, 0px) + 13px);
+    gap: 14px;
+    max-width: none;
+    margin-inline: 0;
+    padding: 11px 32px;
+    border-radius: 19px 19px 0 0;
+    background: var(--card);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bar,
   .fab {
