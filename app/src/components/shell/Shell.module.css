@@ -58,4 +58,17 @@ $gap: 13px;
     background: var(--card);
     box-shadow: 0 8px 24px light-dark(rgba(91, 75, 216, 0.08), rgba(0, 0, 0, 0.3));
   }
+
+  /* A full-screen route (practice, the chat thread) fills the window: no ground, no card */
+  .main[data-full-screen] {
+    padding: 0;
+  }
+
+  .panel[data-full-screen] {
+    min-height: 100dvh;
+    margin-left: 0;
+    border-radius: 0;
+    background: var(--bg);
+    box-shadow: none;
+  }
 }

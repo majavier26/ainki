@@ -57,8 +57,8 @@ export const Shell = () => {
             <Sidebar />
           </AppShell.Navbar>
         )}
-        <AppShell.Main>
-          <div className={classes.panel}>
+        <AppShell.Main data-full-screen={fullScreen || undefined}>
+          <div className={classes.panel} data-full-screen={fullScreen || undefined}>
             <Outlet />
           </div>
         </AppShell.Main>

@@ -18,6 +18,8 @@ import { meRow } from './fixtures'
 
 const PAGES = ['/', '/chats', '/practice', '/news', '/cards', '/profile'] as const
 type Page = (typeof PAGES)[number]
+/** Pages that are full screen in the app too, so the shell treats them the same here */
+const FULL_SCREEN: readonly Page[] = ['/practice']
 
 /** Real page components to mount in place of the stand-ins, such as Home */
 export type PageOverrides = Partial<Record<Page, ComponentType>>
@@ -45,7 +47,7 @@ export const renderShellAt = (
     return createRoute({
       getParentRoute: () => rootRoute,
       path: page,
-      staticData: { title: `Title of ${page}` },
+      staticData: { title: `Title of ${page}`, fullScreen: FULL_SCREEN.includes(page) },
       component: Real
         ? () => (
             <Suspense fallback={<p>Loading</p>}>
