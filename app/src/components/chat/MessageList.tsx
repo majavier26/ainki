@@ -3,6 +3,7 @@ import { IconRefresh } from '@tabler/icons-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Message, Sense } from '../../domain/conversation'
 import type { GlossView } from '../../domain/user'
+import { useLogWordLookup } from '../../api/queries/wordLookups'
 import classes from './Chat.module.css'
 import { MessageBubble } from './MessageBubble'
 import { ReplyBubble } from './ReplyBubble'
@@ -39,7 +40,7 @@ export const MessageList = ({
 }: Props) => {
   const scroller = useRef<HTMLDivElement>(null)
   // One gloss bubble for the whole thread
-  const bubble = useGlossBubble()
+  const bubble = useGlossBubble(useLogWordLookup())
   // Which replies show their translation: local to this visit, never saved
   const [translated, setTranslated] = useState<ReadonlySet<string>>(new Set())
   const toggleTranslation = (messageId: string) =>

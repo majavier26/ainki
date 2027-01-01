@@ -1,5 +1,5 @@
 import type { Sense } from './conversation'
-import type { Group, Word } from './sentence'
+import type { Group, Sentence, Word } from './sentence'
 
 /** What a gloss bubble shows, top to bottom. null lines are left out. */
 export type BubbleContent = {
@@ -41,4 +41,18 @@ export const bubbleContent = (
     reading: sense.reading,
     otherGlosses: others.length > 0 ? others.join(', ') : null,
   }
+}
+
+/** What a word lookup logs: the sentence, the group, and the lexeme the bubble is about. */
+export type Lookup = { sentenceId: number; segment: string; lexemeId: number }
+
+/**
+ * The lookup for a word: an idiom is logged with its own lexeme, a plain word with the word's.
+ * A word with no lexeme (punctuation-like, or unknown) logs nothing.
+ */
+export const lookupOf = (sentence: Sentence, groupId: string, word: Word): Lookup | null => {
+  const group = sentence.groups.find((candidate) => candidate.id === groupId)
+  if (!group) return null
+  const lexemeId = group.kind === 'idiom' ? group.lexemeId : word.lexemeId
+  return lexemeId === null ? null : { sentenceId: sentence.id, segment: groupId, lexemeId }
 }

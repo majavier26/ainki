@@ -5,7 +5,8 @@ import type { Message, Sense } from '../../domain/conversation'
 import type { Group, Sentence, Word } from '../../domain/sentence'
 import { MessageBubble } from './MessageBubble'
 import { SentenceText } from './SentenceText'
-import { HOVER_CLOSE_MS, useGlossBubble } from './useGlossBubble'
+import type { Lookup } from '../../domain/bubble'
+import { HOVER_CLOSE_MS, LOOKUP_HOVER_MS, useGlossBubble } from './useGlossBubble'
 
 const word = (start: number, end: number, gloss = '', senseId: number | null = null): Word => ({
   start,
@@ -93,8 +94,10 @@ const senses = new Map<number, Sense>([
   [90, sense(90, 'echar de menos', ['miss', 'long for'], { upos: 'VERB' })],
 ])
 
-const Thread = ({ sentences }: { sentences: Sentence[] }) => {
-  const bubble = useGlossBubble()
+type ThreadProps = { sentences: Sentence[]; onLookup?: (lookup: Lookup) => void }
+
+const Thread = ({ sentences, onLookup }: ThreadProps) => {
+  const bubble = useGlossBubble(onLookup)
   return (
     <>
       {sentences.map((s) => (
@@ -264,6 +267,88 @@ describe('The gloss bubble', () => {
     fireEvent.pointerEnter(wordButton('serio'), { pointerType: 'touch' })
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('Word lookups', () => {
+  // Eso es muy serio, with a lexeme on serio
+  const serioWithLexeme: Sentence = {
+    ...serio,
+    groups: serio.groups.map((group): Group =>
+      group.id === 's4'
+        ? { ...group, words: group.words.map((w): Word => ({ ...w, lexemeId: 55 })) }
+        : group,
+    ),
+  }
+  const renderLogging = (sentence: Sentence) => {
+    const onLookup = vi.fn<(lookup: Lookup) => void>()
+    renderIn(<Thread sentences={[sentence]} onLookup={onLookup} />)
+    return onLookup
+  }
+
+  it('tapping a word logs it once; closing it and reopening it straight away logs nothing more', async () => {
+    const onLookup = renderLogging(serioWithLexeme)
+
+    fireEvent.click(wordButton('serio'))
+    await screen.findByRole('dialog')
+    expect(onLookup).toHaveBeenCalledExactlyOnceWith({ sentenceId: 3, segment: 's4', lexemeId: 55 })
+
+    fireEvent.click(wordButton('serio'))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    fireEvent.click(wordButton('serio'))
+    await screen.findByRole('dialog')
+
+    expect(onLookup).toHaveBeenCalledOnce()
+  })
+
+  it('an idiom is logged with its own lexeme', async () => {
+    const onLookup = renderLogging(idiom)
+
+    fireEvent.click(wordButton('menos'))
+    await screen.findByRole('dialog')
+
+    expect(onLookup).toHaveBeenCalledExactlyOnceWith({
+      sentenceId: 1,
+      segment: 's2',
+      lexemeId: 900,
+    })
+  })
+
+  it('a word without a lexeme logs nothing', async () => {
+    const onLookup = renderLogging(idiom)
+
+    fireEvent.click(wordButton('Le'))
+    await screen.findByRole('dialog')
+
+    expect(onLookup).not.toHaveBeenCalled()
+  })
+
+  it('a hovered bubble is logged only once it has stayed open for half a second', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const onLookup = renderLogging(serioWithLexeme)
+
+    fireEvent.pointerEnter(wordButton('serio'), mouse)
+    await screen.findByRole('dialog')
+    act(() => vi.advanceTimersByTime(LOOKUP_HOVER_MS - 100))
+    expect(onLookup).not.toHaveBeenCalled()
+
+    act(() => vi.advanceTimersByTime(200))
+    expect(onLookup).toHaveBeenCalledOnce()
+  })
+
+  it('skimming past a word with the mouse logs nothing', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const onLookup = renderLogging(serioWithLexeme)
+
+    fireEvent.pointerEnter(wordButton('serio'), mouse)
+    await screen.findByRole('dialog')
+    fireEvent.pointerLeave(wordButton('serio'), mouse)
+    // The bubble closes first, and React re-renders before the lookup's half second is up
+    act(() => vi.advanceTimersByTime(HOVER_CLOSE_MS * 2))
+    act(() => vi.advanceTimersByTime(LOOKUP_HOVER_MS * 2))
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(onLookup).not.toHaveBeenCalled()
   })
 })
 
