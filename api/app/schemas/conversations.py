@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 
 from app.gloss.contract import Segment
-from app.models.enums import GlossStatus, MessageRole
+from app.models.enums import CorrectionOp, GlossStatus, MessageRole, MistakeCode
 
 
 class LastMessage(BaseModel):
@@ -44,6 +44,29 @@ class NewTermOut(BaseModel):
     gloss: str  # the meaning's first gloss
 
 
+class CorrectionItemOut(BaseModel):
+    """One change of a correction (S1-04). Positions are UTF-16 units: start and end in my
+    message, better_start and better_end in better."""
+
+    operation: CorrectionOp
+    start: int
+    end: int
+    better_start: int
+    better_end: int
+    original: str
+    replacement: str
+    mistake_type: MistakeCode
+    topic: str | None = None  # the rule's topic's name
+    rule: str | None = None  # the rule's name
+    note: str
+
+
+class CorrectionOut(BaseModel):
+    better: str
+    items: list[CorrectionItemOut]  # in position order
+    explained: bool  # explained_at is set
+
+
 class MessageOut(BaseModel):
     id: UUID
     role: MessageRole
@@ -53,6 +76,8 @@ class MessageOut(BaseModel):
     gloss_status: GlossStatus | None = None
     sentences: list[SentenceOut] | None = None
     new_terms: list[NewTermOut] | None = None
+    # Learner messages that have one (S1-04). Left out when the message was already natural
+    correction: CorrectionOut | None = None
 
 
 class SenseOut(BaseModel):

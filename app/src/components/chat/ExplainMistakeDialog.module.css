@@ -1,0 +1,56 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+
+.label {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.text {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--peach);
+  color: var(--peachink);
+
+  & p {
+    margin: 0;
+  }
+}
+
+.change {
+  font-size: var(--fs-body);
+}
+
+.rule {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.note {
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}

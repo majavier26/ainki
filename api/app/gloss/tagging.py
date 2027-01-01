@@ -40,12 +40,21 @@ class Tagger(Protocol):
     async def tag(self, text: str) -> list[TaggedSentence]: ...
 
 
-def tagger_for(language_code: str, language_name: str, llm: LLM, model: str) -> Tagger:
-    """The tagger for a language: spaCy for Spanish, the model for every other language."""
+def local_tagger_for(language_code: str) -> Tagger | None:
+    """The language's own tagger, which costs no model call: spaCy for Spanish. None for a
+    language without one. The correction job (S1-04) uses only this."""
     if language_code == 'es':
         from app.gloss.taggers.spacy_es import spanish_tagger
 
         return spanish_tagger()
+    return None
+
+
+def tagger_for(language_code: str, language_name: str, llm: LLM, model: str) -> Tagger:
+    """The tagger for a language: spaCy for Spanish, the model for every other language."""
+    local = local_tagger_for(language_code)
+    if local is not None:
+        return local
     from app.gloss.taggers.llm_fallback import LLMTagger
 
     return LLMTagger(llm, model=model, language_name=language_name)

@@ -11,6 +11,9 @@ from app.gloss.grouping import is_word
 from app.gloss.tagging import TaggedSentence, Token
 
 GLOSS_PROMPT_VERSION = 'gloss-v1'
+# The template's SHA-256. tests/test_prompt_versions.py fails when the text changes without it:
+# bump the version, then update this
+GLOSS_PROMPT_SHA256 = '6258473c52bf5aad31f0842f8a3c5fb1c4b95160db9c5f4458e93e09917d7a52'
 
 GLOSS_SYSTEM = """You add meaning to {language_name} sentences that are already split into words \
 and groups, for someone learning at {level} whose language is {gloss_language}.

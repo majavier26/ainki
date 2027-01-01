@@ -370,6 +370,7 @@ describe('MessageBubble', () => {
       view="meaning"
       translated={false}
       onToggleTranslation={() => {}}
+      onExplain={() => {}}
     />
   )
 

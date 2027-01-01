@@ -1,0 +1,14 @@
+{
+  "natural": false,
+  "changes": [
+    {
+      "operation": "replaced",
+      "first": 3,
+      "last": 4,
+      "replacement": "visitar",
+      "type": "form",
+      "rule": 999999,
+      "note": "Use the infinitive \"visitar\" after \"quiero\"."
+    }
+  ]
+}

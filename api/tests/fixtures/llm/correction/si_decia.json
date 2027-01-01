@@ -1,0 +1,14 @@
+{
+  "natural": false,
+  "changes": [
+    {
+      "operation": "replaced",
+      "first": 3,
+      "last": 3,
+      "replacement": "dijera",
+      "type": "form",
+      "rule": "In an unlikely si clause, use the imperfect subjunctive: si yo dijera",
+      "note": "In an unlikely \"si\" clause, \"decía\" becomes the imperfect subjunctive \"dijera\"."
+    }
+  ]
+}

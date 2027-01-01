@@ -7,11 +7,29 @@ from uuid import UUID
 
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.gloss.contract import Segment
-from app.models import GrammarValue, Lexeme, LexemeSense, Message, SenseGloss, Sentence
-from app.models.enums import GlossStatus
-from app.schemas.conversations import MessageOut, NewTermOut, SenseOut, SentenceOut
+from app.models import (
+    Correction,
+    CorrectionItem,
+    GrammarPoint,
+    GrammarValue,
+    Lexeme,
+    LexemeSense,
+    Message,
+    SenseGloss,
+    Sentence,
+)
+from app.models.enums import MISTAKE_CODES, GlossStatus, MessageRole
+from app.schemas.conversations import (
+    CorrectionItemOut,
+    CorrectionOut,
+    MessageOut,
+    NewTermOut,
+    SenseOut,
+    SentenceOut,
+)
 
 
 async def thread_messages(
@@ -36,6 +54,9 @@ async def thread_messages(
         if term.get('sense') is not None
     }
     details = await _term_details(session, senses, gloss_language)
+    corrections = await message_corrections(
+        session, [m.id for m in messages if m.role == MessageRole.learner]
+    )
     used = await thread_senses(
         session, [s for rows in sentences.values() for s in rows], gloss_language
     )
@@ -50,9 +71,52 @@ async def thread_messages(
             new_terms=_new_terms(m, sentences.get(m.id, []), details)
             if m.gloss_status == GlossStatus.done
             else None,
+            correction=corrections.get(m.id),
         )
         for m in messages
     ], used
+
+
+async def message_corrections(
+    session: AsyncSession, message_ids: Sequence[UUID]
+) -> dict[UUID, CorrectionOut]:
+    """Each learner message's correction with its items and their rules' names (S1-04), in one
+    query for all the messages."""
+    if not message_ids:
+        return {}
+    rule = aliased(GrammarPoint)
+    topic = aliased(GrammarPoint)
+    rows = await session.execute(
+        select(Correction, CorrectionItem, rule.name, topic.name)
+        .join(CorrectionItem, CorrectionItem.correction_id == Correction.message_id)
+        .outerjoin(rule, rule.id == CorrectionItem.grammar_point_id)
+        .outerjoin(topic, topic.id == rule.parent_id)
+        .where(Correction.message_id.in_(message_ids))
+        .order_by(Correction.message_id, CorrectionItem.position)
+    )
+    out: dict[UUID, CorrectionOut] = {}
+    for correction, item, rule_name, topic_name in rows.all():
+        entry = out.get(correction.message_id)
+        if entry is None:
+            entry = out[correction.message_id] = CorrectionOut(
+                better=correction.better, items=[], explained=correction.explained_at is not None
+            )
+        entry.items.append(
+            CorrectionItemOut(
+                operation=item.operation,
+                start=item.start,
+                end=item.end,
+                better_start=item.better_start,
+                better_end=item.better_end,
+                original=item.original,
+                replacement=item.replacement,
+                mistake_type=MISTAKE_CODES[item.mistake_type_id - 1],
+                topic=topic_name,
+                rule=rule_name,
+                note=item.note,
+            )
+        )
+    return out
 
 
 async def thread_senses(
