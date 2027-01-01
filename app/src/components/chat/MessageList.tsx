@@ -7,6 +7,7 @@ import { useLogWordLookup } from '../../api/queries/wordLookups'
 import classes from './Chat.module.css'
 import { MessageBubble } from './MessageBubble'
 import { ReplyBubble } from './ReplyBubble'
+import type { BubbleActions } from './SentenceText'
 import { useGlossBubble } from './useGlossBubble'
 
 type Props = {
@@ -22,6 +23,8 @@ type Props = {
   onRetry: (message: Message) => void
   lang: string
   languageName: string
+  /** Add to cards in each word's bubble */
+  bubbleActions?: BubbleActions
 }
 
 /** How close to the bottom still counts as reading the newest message */
@@ -37,6 +40,7 @@ export const MessageList = ({
   onRetry,
   lang,
   languageName,
+  bubbleActions,
 }: Props) => {
   const scroller = useRef<HTMLDivElement>(null)
   // One gloss bubble for the whole thread
@@ -77,6 +81,7 @@ export const MessageList = ({
           view={view}
           translated={translated.has(message.id)}
           onToggleTranslation={toggleTranslation}
+          actions={bubbleActions}
         />
       ))}
       {replyText !== null && <ReplyBubble text={replyText} lang={lang} />}

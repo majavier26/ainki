@@ -1,5 +1,5 @@
 import { Popover } from '@mantine/core'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import type { Sense } from '../../domain/conversation'
 import { toRuns } from '../../domain/render'
 import type { Sentence, Word } from '../../domain/sentence'
@@ -13,6 +13,9 @@ const TONES = [classes.tone1, classes.tone2, classes.tone3]
 
 export type WordTap = { sentence: Sentence; groupId: string; word: Word }
 
+/** What goes at the foot of a word's bubble: Add to cards (S1-05) */
+export type BubbleActions = (tap: WordTap) => ReactNode
+
 /** Which word's bubble is open: one per thread, and the thread owns it. */
 export type OpenWord = { sentenceId: number; start: number }
 
@@ -25,6 +28,7 @@ type Props = {
   bubble: BubbleControls
   /** Word by word puts each word's own gloss under it */
   view: GlossView
+  actions?: BubbleActions
 }
 
 /**
@@ -33,7 +37,7 @@ type Props = {
  * Tapping a word pins its group's bubble; a mouse resting on a word shows it too. Every word
  * sits in a Popover, so opening one never remounts the button and focus stays on it.
  */
-export const SentenceText = ({ sentence, senses, bubble, view }: Props) => {
+export const SentenceText = ({ sentence, senses, bubble, view, actions }: Props) => {
   const [active, setActive] = useState<string | null>(null)
   const groups = new Map(sentence.groups.map((group) => [group.id, group]))
   const tone = new Map(
@@ -104,7 +108,14 @@ export const SentenceText = ({ sentence, senses, bubble, view }: Props) => {
                 if (event.pointerType === 'mouse') bubble.leave()
               }}
             >
-              {group && <GlossBubble group={group} word={run.word} senses={senses} />}
+              {group && (
+                <GlossBubble
+                  group={group}
+                  word={run.word}
+                  senses={senses}
+                  actions={actions?.(tap)}
+                />
+              )}
             </Popover.Dropdown>
           </Popover>
         )

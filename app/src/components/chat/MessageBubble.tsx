@@ -4,6 +4,7 @@ import { translationOf } from '../../domain/render'
 import type { GlossView } from '../../domain/user'
 import classes from './Chat.module.css'
 import { GlossedReply } from './GlossedReply'
+import type { BubbleActions } from './SentenceText'
 import type { BubbleControls } from './useGlossBubble'
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
   /** Whether this reply shows its translation under it */
   translated: boolean
   onToggleTranslation: (messageId: string) => void
+  /** Add to cards in each word's bubble */
+  actions?: BubbleActions
 }
 
 /**
@@ -30,6 +33,7 @@ export const MessageBubble = ({
   view,
   translated,
   onToggleTranslation,
+  actions,
 }: Props) => {
   if (message.gloss.status !== 'done' || message.gloss.sentences.length === 0) {
     return (
@@ -48,6 +52,7 @@ export const MessageBubble = ({
           senses={senses}
           bubble={bubble}
           view={view}
+          actions={actions}
         />
         {translated && translation && (
           <span className={classes.translation} lang="en">

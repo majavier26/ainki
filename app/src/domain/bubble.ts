@@ -56,3 +56,20 @@ export const lookupOf = (sentence: Sentence, groupId: string, word: Word): Looku
   const lexemeId = group.kind === 'idiom' ? group.lexemeId : word.lexemeId
   return lexemeId === null ? null : { sentenceId: sentence.id, segment: groupId, lexemeId }
 }
+
+/** What Add to cards saves: the word and meaning, with the sentence as its example. */
+export type NoteTarget = { sentenceId: number; lexemeId: number; senseId: number }
+
+/**
+ * The note a word's bubble saves: an idiom group saves the idiom, any other group the tapped
+ * word. A word with no lexeme or meaning can't be saved, so it gets no button.
+ */
+export const noteOf = (sentence: Sentence, groupId: string, word: Word): NoteTarget | null => {
+  const group = sentence.groups.find((candidate) => candidate.id === groupId)
+  if (!group) return null
+  const [lexemeId, senseId] =
+    group.kind === 'idiom' ? [group.lexemeId, group.senseId] : [word.lexemeId, word.senseId]
+  return lexemeId === null || senseId === null
+    ? null
+    : { sentenceId: sentence.id, lexemeId, senseId }
+}
