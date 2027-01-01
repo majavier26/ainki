@@ -18,11 +18,22 @@ export const conversationSummarySchema = z.strictObject({
 
 export type ConversationSummaryRow = z.infer<typeof conversationSummarySchema>
 
+// A word met for the first time in a reply (S1-02 sends these once the reply is glossed)
+export const newTermSchema = z.strictObject({
+  lexeme: z.number().int(),
+  sense: z.number().int(),
+  sentence: z.uuid(),
+  lemma: z.string(),
+  hint: z.string().optional(),
+  gloss: z.string(),
+})
+
 export const messageSchema = z.strictObject({
   id: z.uuid(),
   role: messageRoleSchema,
   body: z.string(),
   created_at: z.iso.datetime({ offset: true }),
+  new_terms: z.array(newTermSchema).optional(),
 })
 
 export const threadSchema = z.strictObject({

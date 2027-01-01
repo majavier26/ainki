@@ -3,9 +3,9 @@ import { IconChevronLeft } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
 import classes from './Chat.module.css'
 
-type Props = { title: string }
+type Props = { title: string; languageName: string }
 
-export const ThreadHeader = ({ title }: Props) => (
+export const ThreadHeader = ({ title, languageName }: Props) => (
   <header className={classes.header}>
     <ActionIcon
       component={Link}
@@ -17,6 +17,9 @@ export const ThreadHeader = ({ title }: Props) => (
     >
       <IconChevronLeft size={24} />
     </ActionIcon>
-    <h1 className={classes.title}>{title}</h1>
+    <div className={classes.heading}>
+      <h1 className={classes.title}>{title}</h1>
+      <span className={classes.kind}>Chat · {languageName}</span>
+    </div>
   </header>
 )

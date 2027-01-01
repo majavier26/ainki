@@ -54,7 +54,10 @@ export const renderShellAt = (
     return createRoute({
       getParentRoute: () => rootRoute,
       path: page,
-      staticData: { title: `Title of ${page}`, fullScreen: FULL_SCREEN.includes(page) },
+      staticData: {
+        title: `Title of ${page}`,
+        fullScreen: FULL_SCREEN.includes(page) ? 'always' : undefined,
+      },
       component: Real
         ? () => (
             <Suspense fallback={<p>Loading</p>}>
@@ -68,7 +71,7 @@ export const renderShellAt = (
   const thread = createRoute({
     getParentRoute: () => rootRoute,
     path: '/chats/$conversationId',
-    staticData: { fullScreen: true, title: 'Chat' },
+    staticData: { fullScreen: 'phone', aside: true, title: 'Chat' },
     component: RealThread
       ? () => (
           <Suspense fallback={<p>Loading</p>}>
@@ -80,7 +83,7 @@ export const renderShellAt = (
   const fullScreen = createRoute({
     getParentRoute: () => rootRoute,
     path: '/full',
-    staticData: { fullScreen: true },
+    staticData: { fullScreen: 'always' },
     component: () => <p>Full-screen page</p>,
   })
   const router = createRouter({

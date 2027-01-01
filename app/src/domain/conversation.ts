@@ -12,11 +12,23 @@ export type ConversationSummary = {
   lastMessage: LastMessage | null
 }
 
+/** A word met for the first time in a reply, with the meaning it had there */
+export type NewTerm = {
+  lexemeId: number
+  senseId: number
+  sentenceId: string
+  /** The base form with its noun class hint, such as "el cerezo" */
+  label: string
+  gloss: string
+}
+
 export type Message = {
   id: string
   role: MessageRole
   body: string
   sentAt: Date
+  /** Empty until the reply is glossed (S1-02), and always for my own messages */
+  newTerms: NewTerm[]
 }
 
 export type Thread = {
@@ -33,6 +45,19 @@ export type Thread = {
  * written, or a send in flight, hides Retry. That's the rule after a failed send and after a
  * reload alike.
  */
+/** The new words of a thread's replies, in the order they first appeared, each word once. */
+export const newTermsOf = (thread: Thread): NewTerm[] => {
+  const seen = new Set<string>()
+  return thread.messages
+    .flatMap((message) => message.newTerms)
+    .filter((term) => {
+      const key = `${term.lexemeId}:${term.senseId}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+}
+
 export const retryableMessage = (thread: Thread, sending: boolean): Message | null => {
   if (sending || thread.replying) return null
   const last = thread.messages.at(-1)

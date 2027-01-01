@@ -20,7 +20,7 @@ export const ThreadPanel = ({ conversationId }: Props) => {
 
   return (
     <div className={classes.thread}>
-      <ThreadHeader title={thread.title} />
+      <ThreadHeader title={thread.title} languageName={name} />
       <MessageList
         messages={thread.messages}
         replyText={shownReply}
@@ -30,7 +30,13 @@ export const ThreadPanel = ({ conversationId }: Props) => {
         lang={code}
         languageName={name}
       />
-      <Composer sending={sending} error={retryable ? null : error} onSend={send} lang={code} />
+      <Composer
+        sending={sending}
+        error={retryable ? null : error}
+        onSend={send}
+        lang={code}
+        languageName={name}
+      />
     </div>
   )
 }

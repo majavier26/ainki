@@ -11,11 +11,13 @@ type Props = {
   error: string | null
   onSend: (body: string) => Promise<SendOutcome>
   lang: string
+  /** For the placeholder: Reply in Spanish */
+  languageName: string
 }
 
 const MAX_LENGTH = 4000
 
-export const Composer = ({ sending, error, onSend, lang }: Props) => {
+export const Composer = ({ sending, error, onSend, lang, languageName }: Props) => {
   const [text, setText] = useState('')
   // Enter sends with a mouse or trackpad. On a phone it adds a line, and the button sends
   const enterSends = useMediaQuery('(pointer: fine)') ?? false
@@ -55,8 +57,8 @@ export const Composer = ({ sending, error, onSend, lang }: Props) => {
           value={text}
           onChange={(event) => setText(event.currentTarget.value)}
           onKeyDown={onKeyDown}
-          placeholder="Message"
-          aria-label="Message"
+          placeholder={`Reply in ${languageName}`}
+          aria-label={`Reply in ${languageName}`}
           lang={lang}
           autosize
           minRows={1}

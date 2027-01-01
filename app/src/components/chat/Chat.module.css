@@ -16,14 +16,25 @@
   box-shadow: 0 6px 16px var(--shadow);
 }
 
+.heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: center;
+}
+
 .title {
   margin: 0;
   overflow: hidden;
-  font-size: 17px;
+  font-size: var(--fs-bar);
   font-weight: 700;
-  text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.kind {
+  color: var(--muted);
+  font-size: var(--fs-small);
 }
 
 .messages {
@@ -138,7 +149,7 @@
 .error {
   margin: 0;
   color: var(--red);
-  font-size: 13px;
+  font-size: var(--fs-small);
 }
 
 .composer {
@@ -158,6 +169,39 @@
   margin: 0;
   padding: 6px 16px 0;
   color: var(--red);
-  font-size: 13px;
+  font-size: var(--fs-small);
   background: var(--bg);
+}
+
+/* From 1024px the chat sits in the main panel card, beside the sidebar: the header on the left,
+   the messages scrolling inside the card, the composer at its bottom */
+@media (min-width: $desktop) {
+  .thread {
+    /* The panel card's height: the window less the 13px of ground above and below */
+    height: calc(100dvh - 26px);
+  }
+
+  .header {
+    grid-template-columns: 44px minmax(0, 1fr);
+    min-height: 64px;
+    padding: 0 18px 0 12px;
+    border-radius: 19px 19px 0 0;
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .heading {
+    text-align: left;
+  }
+
+  .messages {
+    padding: 20px 32px;
+  }
+
+  .composer {
+    padding: 12px 24px 16px;
+    border-radius: 0 0 19px 19px;
+    background: transparent;
+  }
 }

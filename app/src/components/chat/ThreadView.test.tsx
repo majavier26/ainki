@@ -57,7 +57,7 @@ const renderThread = () =>
   })
 
 const type = async (text: string) => {
-  fireEvent.change(await screen.findByRole('textbox', { name: 'Message' }), {
+  fireEvent.change(await screen.findByRole('textbox', { name: 'Reply in Spanish' }), {
     target: { value: text },
   })
 }
@@ -76,7 +76,7 @@ describe('ThreadView', () => {
 
     expect(await screen.findByText('Hola')).toBeInTheDocument()
     expect(screen.getByRole('status', { name: 'Claude is writing' })).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: 'Reply in Spanish' })).toHaveValue('')
 
     act(() => wire.push(sseEvent('delta', '¡Hola! ')))
     expect(await screen.findByText('¡Hola!')).toBeInTheDocument()
@@ -150,7 +150,7 @@ describe('ThreadView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Chat is off')
-    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Hola')
+    expect(screen.getByRole('textbox', { name: 'Reply in Spanish' })).toHaveValue('Hola')
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   })
 

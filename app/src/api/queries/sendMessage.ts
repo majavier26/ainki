@@ -64,7 +64,7 @@ export const useSendMessage = (userLanguageId: string, conversationId: string) =
       setState({ sending: true, replyText: '', error: null })
       if (!isRetry) {
         await queryClient.cancelQueries({ queryKey: threadKey })
-        const mine: Message = { ...message, role: 'learner', sentAt: new Date() }
+        const mine: Message = { ...message, role: 'learner', sentAt: new Date(), newTerms: [] }
         queryClient.setQueryData(
           threadKey,
           (thread: Thread | undefined) =>

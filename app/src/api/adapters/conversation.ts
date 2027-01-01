@@ -1,4 +1,10 @@
-import type { ConversationSummary, LastMessage, Message, Thread } from '../../domain/conversation'
+import type {
+  ConversationSummary,
+  LastMessage,
+  Message,
+  NewTerm,
+  Thread,
+} from '../../domain/conversation'
 import type { ConversationSummaryRow, MessageRow, ThreadRow } from '../schemas/conversation'
 
 const toLastMessage = (row: NonNullable<ConversationSummaryRow['last_message']>): LastMessage => ({
@@ -19,6 +25,13 @@ export const toMessage = (row: MessageRow): Message => ({
   role: row.role,
   body: row.body,
   sentAt: new Date(row.created_at),
+  newTerms: (row.new_terms ?? []).map((term): NewTerm => ({
+    lexemeId: term.lexeme,
+    senseId: term.sense,
+    sentenceId: term.sentence,
+    label: term.hint ? `${term.hint} ${term.lemma}` : term.lemma,
+    gloss: term.gloss,
+  })),
 })
 
 export const toThread = (row: ThreadRow): Thread => ({

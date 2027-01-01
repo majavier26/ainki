@@ -1,8 +1,15 @@
 import { useMatches } from '@tanstack/react-router'
+import { useIsDesktop } from '../../hooks/useIsDesktop'
 
-/** True when any matched route sets `staticData.fullScreen`. */
-export const useIsFullScreen = (): boolean =>
-  useMatches({ select: (matches) => matches.some((match) => match.staticData.fullScreen === true) })
+/** True when a matched route takes the whole screen at the current size (`staticData.fullScreen`). */
+export const useIsFullScreen = (): boolean => {
+  const isDesktop = useIsDesktop()
+  const mode = useMatches({
+    select: (matches) =>
+      matches.findLast((match) => match.staticData.fullScreen)?.staticData.fullScreen,
+  })
+  return mode === 'always' || (mode === 'phone' && !isDesktop)
+}
 
 /** The title of the deepest matched route that sets one. */
 export const usePageTitle = (): string =>

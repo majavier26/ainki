@@ -5,7 +5,7 @@ import { meQuery } from '../../api/queries/me'
 import { ThreadView } from '../../components/chat/ThreadView'
 
 export const Route = createFileRoute('/_app/chats/$conversationId')({
-  staticData: { fullScreen: true, title: 'Chat' },
+  staticData: { fullScreen: 'phone', aside: true, title: 'Chat' },
   loader: async ({ context, params }) => {
     const me = await context.queryClient.ensureQueryData(meQuery)
     // The layout's guard has already sent anyone without a current language to /welcome
