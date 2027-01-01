@@ -57,3 +57,28 @@ class GlossStatus(StrEnum):
 
 
 gloss_status = pg_enum(GlossStatus, 'gloss_status')
+
+
+class NoteSource(StrEnum):
+    chat = 'chat'
+    roleplay = 'roleplay'
+    news = 'news'
+    deck = 'deck'
+    manual = 'manual'
+
+
+class CardDirection(StrEnum):
+    recognize = 'recognize'
+    produce = 'produce'
+
+
+class CardState(StrEnum):
+    new = 'new'
+    learning = 'learning'
+    review = 'review'
+    relearning = 'relearning'
+
+
+note_source = pg_enum(NoteSource, 'note_source')
+card_direction = pg_enum(CardDirection, 'card_direction')
+card_state = pg_enum(CardState, 'card_state')
