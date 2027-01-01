@@ -41,7 +41,8 @@ $gap: 13px;
     margin-inline: 0;
     padding-top: $gap;
     padding-bottom: $gap;
-    padding-right: $gap;
+    /* Keep Mantine's room for a right column, plus the gap */
+    padding-inline-end: calc(var(--app-shell-aside-offset, 0rem) + $gap);
     background: transparent;
   }
 

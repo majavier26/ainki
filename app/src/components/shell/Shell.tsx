@@ -6,11 +6,13 @@ import { DESKTOP } from '../../styles/breakpoints'
 import classes from './Shell.module.css'
 import { Sidebar } from './Sidebar'
 import { TabBar } from './TabBar'
-import { useIsFullScreen, usePageTitle } from './useShellMatches'
+import { useHasAside, useIsFullScreen, usePageTitle } from './useShellMatches'
 
 const TAB_BAR_HEIGHT = 74
 /** The sidebar card (186px) and the 13px of ground to its left */
 const SIDEBAR_WIDTH = 199
+/** The right column (240px) and the 13px of ground to its right */
+const ASIDE_WIDTH = 253
 const APP_NAME = 'Language app'
 
 /**
@@ -21,6 +23,7 @@ const APP_NAME = 'Language app'
 export const Shell = () => {
   const fullScreen = useIsFullScreen()
   const isDesktop = useIsDesktop()
+  const hasAside = useHasAside()
   const title = usePageTitle()
 
   useEffect(() => {
@@ -33,6 +36,11 @@ export const Shell = () => {
         width: SIDEBAR_WIDTH,
         breakpoint: DESKTOP,
         collapsed: { mobile: true, desktop: fullScreen },
+      }}
+      aside={{
+        width: ASIDE_WIDTH,
+        breakpoint: DESKTOP,
+        collapsed: { mobile: true, desktop: fullScreen || !hasAside },
       }}
       footer={{ height: TAB_BAR_HEIGHT, collapsed: fullScreen || isDesktop }}
       classNames={{

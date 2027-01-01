@@ -1,0 +1,10 @@
+/* Cards stacked on the ground, right of the main panel */
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 13px 13px 13px 0;
+  overflow-y: auto;
+  border: 0;
+  background: transparent;
+}

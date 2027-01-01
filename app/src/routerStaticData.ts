@@ -6,5 +6,7 @@ declare module '@tanstack/react-router' {
     fullScreen?: boolean
     /** The page title, shown in the browser tab */
     title?: string
+    /** The route draws a right column from 1024px (RightColumn), so the layout keeps room for it */
+    aside?: boolean
   }
 }
