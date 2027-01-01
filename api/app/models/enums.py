@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Literal, get_args
 
 from sqlalchemy import Enum
 
@@ -57,3 +58,29 @@ class GlossStatus(StrEnum):
 
 
 gloss_status = pg_enum(GlossStatus, 'gloss_status')
+
+
+class CorrectionOp(StrEnum):
+    """What one correction item does to my text (S1-04)."""
+
+    missing = 'missing'
+    unnecessary = 'unnecessary'
+    replaced = 'replaced'
+
+
+correction_op = pg_enum(CorrectionOp, 'correction_op')
+
+
+class GrammarPointSource(StrEnum):
+    seed = 'seed'
+    claude = 'claude'
+
+
+grammar_point_source = pg_enum(GrammarPointSource, 'grammar_point_source')
+
+# The 7 mistake types, the same in every language. The 0008 migration inserts them with these
+# ids, in this order, and nothing else ever writes mistake_types. S3-01 builds on these codes.
+MistakeCode = Literal[
+    'form', 'agreement', 'word_choice', 'function_word', 'order', 'spelling', 'naturalness'
+]
+MISTAKE_CODES: tuple[MistakeCode, ...] = get_args(MistakeCode)
