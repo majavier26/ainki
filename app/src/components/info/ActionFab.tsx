@@ -33,7 +33,7 @@ export const ActionFab = ({ start, icon: FabIcon, shown }: Props) => {
       type="button"
       className={className}
       onClick={start.onClick}
-      disabled={start.disabled}
+      disabled={start.disabled || start.loading}
       aria-label={spoken(start)}
       inert={!shown}
       aria-hidden={!shown}

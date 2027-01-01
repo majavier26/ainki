@@ -4,7 +4,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { PracticeLayout } from '../../components/practice/PracticeLayout'
 
 export const Route = createFileRoute('/_app/practice')({
-  staticData: { title: 'Practice', fullScreen: true },
+  staticData: { title: 'Practice', fullScreen: 'always' },
   component: PracticePage,
 })
 

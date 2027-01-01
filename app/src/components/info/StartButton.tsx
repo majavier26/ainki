@@ -41,6 +41,7 @@ export const StartButton = ({ start, size, className, ref }: Props) =>
       ref={ref as Ref<HTMLButtonElement>}
       onClick={start.onClick}
       disabled={start.disabled}
+      loading={start.loading}
       className={className}
       size={size}
       radius="xl"

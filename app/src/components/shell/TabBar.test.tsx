@@ -21,11 +21,12 @@ describe('TabBar', () => {
     expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
   })
 
-  it('hides itself on a full-screen route', async () => {
+  it('hides itself and the header on a full-screen route', async () => {
     renderShellAt('/full')
     await screen.findByText('Full-screen page')
 
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 })
 

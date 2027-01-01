@@ -1,0 +1,207 @@
+/* The thread fills the screen: header, messages that scroll, composer */
+.thread {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 8px;
+  background: var(--bg);
+  box-shadow: 0 6px 16px var(--shadow);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-bar);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kind {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.start {
+  margin: auto;
+  max-width: 28ch;
+  color: var(--muted);
+  text-align: center;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  &:lang(ja) {
+    font-family: 'Noto Sans JP', system-ui, sans-serif;
+  }
+}
+
+.learner {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: var(--pri);
+  color: var(--on-tone);
+}
+
+.partner {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px 0;
+
+  & span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+
+  & span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  & span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret,
+  .dots span {
+    animation: none;
+  }
+}
+
+.retry {
+  display: flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.error {
+  margin: 0;
+  color: var(--red);
+  font-size: var(--fs-small);
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.input {
+  flex: 1;
+}
+
+.composerError {
+  margin: 0;
+  padding: 6px 16px 0;
+  color: var(--red);
+  font-size: var(--fs-small);
+  background: var(--bg);
+}
+
+/* From 1024px the chat sits in the main panel card, beside the sidebar: the header on the left,
+   the messages scrolling inside the card, the composer at its bottom */
+@media (min-width: $desktop) {
+  .thread {
+    /* The panel card's height: the window less the 13px of ground above and below */
+    height: calc(100dvh - 26px);
+  }
+
+  .header {
+    grid-template-columns: 44px minmax(0, 1fr);
+    min-height: 64px;
+    padding: 0 18px 0 12px;
+    border-radius: 19px 19px 0 0;
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .heading {
+    text-align: left;
+  }
+
+  .messages {
+    padding: 20px 32px;
+  }
+
+  .composer {
+    padding: 12px 24px 16px;
+    border-radius: 0 0 19px 19px;
+    background: transparent;
+  }
+}

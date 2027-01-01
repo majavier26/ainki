@@ -9,7 +9,15 @@ export type Tone = 'chats' | 'news' | 'practice'
 /** What Start does: open a page, or run something here */
 export type StartAction =
   | { kind: 'link'; label: string; to: '/practice' | '/chats' | '/news' | '/cards'; xp?: number }
-  | { kind: 'button'; label: string; onClick: () => void; xp?: number; disabled?: boolean }
+  | {
+      kind: 'button'
+      label: string
+      onClick: () => void
+      xp?: number
+      disabled?: boolean
+      /** The action is running: Start shows a loader and can't be pressed again */
+      loading?: boolean
+    }
 
 type Props = {
   title: string

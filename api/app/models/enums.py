@@ -40,3 +40,11 @@ class LexemeKind(StrEnum):
 
 
 lexeme_kind = pg_enum(LexemeKind, 'lexeme_kind')
+
+
+class MessageRole(StrEnum):
+    partner = 'partner'
+    learner = 'learner'
+
+
+message_role = pg_enum(MessageRole, 'message_role')

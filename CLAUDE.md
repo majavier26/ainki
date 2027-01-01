@@ -35,7 +35,7 @@ A sub-task is done only when every check above that touches its code passes.
 - **Web:** React, TypeScript (strict), Vite, TanStack Router (file-based routes), TanStack Query v5, Mantine v7, Zod, Vitest and Testing Library.
 - **API:** Python 3.12, FastAPI, Pydantic v2, pydantic-settings, SQLAlchemy 2 (async, asyncpg), Alembic, pytest, ruff. Dependencies are managed with `uv`.
 - **Database:** Postgres 16.
-- **AI:** the Anthropic Python SDK, from Sprint 1. Called only from the API.
+- **AI:** the Anthropic Python SDK, from Sprint 1, and the OpenAI SDK as a second provider (S1-06). `AI_PROVIDER` in `api/.env` picks one (`anthropic`, the default, or `openai`); it's never guessed from the key. Everything calls the model through the `LLM` interface in `api/app/llm.py` (`stream_text` and `parse`), got with the `get_llm` dependency; `app/llm_openai.py` is the OpenAI version. Tests use `FakeLLM` and never call a real provider. Called only from the API.
 
 Don't add a dependency that isn't in the story's spec without asking first.
 
@@ -57,7 +57,7 @@ Don't add a dependency that isn't in the story's spec without asking first.
 - **One set of routes and components for both sizes.** No `DesktopX`/`MobileX` pairs. Layout that only looks different belongs in CSS at `$desktop`. Use `useIsDesktop()` only where a component must render something different, and keep anything with state (the page, a dialog) mounted at both sizes, so crossing 1024px never loses it.
 - **The shell** (`components/shell/Shell.tsx`) is a Mantine AppShell. Below 1024px: the page in a phone-width column and the tab bar. From 1024px: three cards on the lavender ground, 13px apart: the sidebar (`Sidebar`: the language switcher, the places from `navItems.ts` with their counts, Profile at the bottom), the main panel, and the route's right column if it has one.
 - **Right column:** a route that sets `staticData.aside: true` renders its own `RightColumn` (AppShell.Aside, 240px) with its own panels, such as Home's `HomeAside`. Its data stays in that route. `RightColumn` renders nothing below 1024px.
-- **Full screen:** a route with `staticData.fullScreen: true` (practice, later the chat thread) gets no sidebar, no tab bar and no panel card at either size.
+- **Full screen:** `staticData.fullScreen: 'always'` (practice) takes the whole screen at both sizes: no sidebar, no tab bar, no panel card. `'phone'` (the chat) does that below 1024px only, and keeps the sidebar from 1024px. `useIsFullScreen()` answers for the current size.
 - **Desktop scale:** sizes come from the tokens in `app/src/styles/scale.css` (`--fs-*`, `--page-x/y/gap`, `--hero-*`), which switch to a smaller scale at `$desktop`, together with Mantine's font sizes, spacing and control heights. Never use CSS `zoom` or `transform: scale` to shrink a layout, and no text under 12px. `app/tests/styles.test.ts` fails on either.
 - **Dialogs** go through `ResponsiveDialog` (`components/dialog/`): one Mantine Modal that CSS makes a bottom sheet below 1024px and a centred 384px dialog from 1024px. Never swap a Modal for a Drawer. Its buttons go in `DialogActions`. The one Add a language dialog lives in `AddLanguageProvider` in the shell; open it with `useOpenAddLanguage()`.
 - **Practice** screens use `PracticeLayout` (`components/practice/`): End practice and the progress on top, a centred column, a bottom bar with `KeyHint` (desktop only), and `ResultBand` in its place after Check.
@@ -80,7 +80,7 @@ Don't add a dependency that isn't in the story's spec without asking first.
 ## Text and data rules
 
 - Store text in NFC. Character positions inside a sentence are UTF-16 code units, the same units JavaScript's `text.slice()` uses, so the browser can cut words out of the text directly.
-- `ANTHROPIC_API_KEY` and every other secret live only in `api/.env`. Never in `app/`, and never behind a `VITE_` prefix: Vite inlines those into the bundle.
+- `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and every other secret live only in `api/.env`. Never in `app/`, and never behind a `VITE_` prefix: Vite inlines those into the bundle.
 - Use `127.0.0.1`, not `localhost`. On Windows, `localhost` can resolve to IPv6 and miss the server.
 - `crypto.randomUUID()` exists only on HTTPS or `localhost`. When the app is opened from a phone over the LAN (`http://192.168…`), use the `uuid` package instead.
 

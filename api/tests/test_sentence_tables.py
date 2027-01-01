@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Sentence, UserLanguage
 from app.models.enums import Cefr
-from tests.factories import make_user
+from tests.factories import make_conversation, make_message, make_user
 
 
 async def make_user_language(session: AsyncSession) -> UserLanguage:
@@ -53,7 +53,9 @@ async def test_sentence_in_nfd_is_rejected(session: AsyncSession) -> None:
 
 async def test_duplicate_message_position_is_rejected(session: AsyncSession) -> None:
     user_language = await make_user_language(session)
-    message_id = uuid.uuid4()
+    # A real message: sentences.message_id has a foreign key since 0005
+    message = await make_message(session, await make_conversation(session, user_language))
+    message_id = message.id
     session.add(sentence(message_id=message_id, user_language_id=user_language.id))
     await session.flush()
 
