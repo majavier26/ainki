@@ -7,7 +7,7 @@
   padding: 16px 11px;
   border-radius: 19px;
   background: var(--card);
-  box-shadow: 0 8px 24px light-dark(rgba(91, 75, 216, 0.08), rgba(0, 0, 0, 0.3));
+  box-shadow: 0 8px 24px var(--shadow);
 }
 
 .switcher {
@@ -60,8 +60,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: var(--orange);
-  /* The badge's ink, as on the tab bar: dark on the orange in both themes */
-  color: #2c1600;
+  color: var(--on-orange);
   font-size: 12px;
   font-weight: 800;
   line-height: 18px;
