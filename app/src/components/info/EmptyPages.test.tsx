@@ -2,20 +2,9 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderShellAt } from '../../test/renderShell'
 import { CardsEmpty } from '../cards/CardsEmpty'
-import { ChatsEmpty } from '../chats/ChatsEmpty'
 import { NewsEmpty } from '../news/NewsEmpty'
 
 describe("The tabs' empty states use their hero", () => {
-  it('Chats: Talk in Spanish, with Start a chat off until Sprint 1', async () => {
-    renderShellAt('/chats', undefined, { '/chats': ChatsEmpty })
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Talk in Spanish' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Start a chat' })).toBeDisabled()
-    expect(screen.getByText('Arrives in Sprint 1')).toBeInTheDocument()
-  })
-
   it('News: Read today’s news, with nothing to start', async () => {
     renderShellAt('/news', undefined, { '/news': NewsEmpty })
 

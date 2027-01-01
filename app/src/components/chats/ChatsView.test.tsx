@@ -56,11 +56,22 @@ describe('ChatsView', () => {
     vi.mocked(apiFetch).mockReset()
   })
 
-  it('lists the chats in the order given, each with its last message', async () => {
+  it('opens with the hero: Talk in Spanish and Start a chat', async () => {
+    respondWith([])
+    renderChats()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Talk in Spanish' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start a chat' })).toBeEnabled()
+  })
+
+  it('Recent lists the chats in the order given, each with its last message', async () => {
     respondWith([newer, older])
     renderChats()
 
-    const list = await screen.findByRole('list', { name: 'Your chats' })
+    const recent = await screen.findByRole('region', { name: 'Recent' })
+    const list = within(recent).getByRole('list')
     const rows = within(list).getAllByRole('link')
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       `/chats/${NEWER_ID}`,
@@ -73,22 +84,21 @@ describe('ChatsView', () => {
     expect(within(second).getByText('You: Me gusta cocinar')).toBeInTheDocument()
   })
 
-  it('shows the empty state with New chat when there are no chats', async () => {
+  it('with no chats, Recent says where they will show, and there is no second button', async () => {
     respondWith([])
     renderChats()
 
-    expect(
-      await screen.findByRole('heading', { name: 'Chat with Claude in Spanish' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'New chat' })).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Your chats' })).not.toBeInTheDocument()
+    const recent = await screen.findByRole('region', { name: 'Recent' })
+    expect(within(recent).getByText('Your chats will show here.')).toBeInTheDocument()
+    expect(within(recent).queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Start a chat/ })).toHaveLength(1)
   })
 
-  it('New chat posts, opens the new chat and puts it at the top of the list', async () => {
+  it('Start a chat posts, opens the new chat and puts it at the top of Recent', async () => {
     respondWith([older])
     const { router } = renderChats()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'New chat' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Start a chat' }))
 
     expect(await screen.findByText(`Thread ${CREATED_ID}`)).toBeInTheDocument()
     expect(apiFetch).toHaveBeenCalledWith('/api/conversations', expect.anything(), {
@@ -97,7 +107,7 @@ describe('ChatsView', () => {
     })
 
     await router.navigate({ to: '/chats' })
-    const list = await screen.findByRole('list', { name: 'Your chats' })
+    const list = within(await screen.findByRole('region', { name: 'Recent' })).getByRole('list')
     await waitFor(() => {
       expect(
         within(list)

@@ -1,8 +1,19 @@
-.view {
+.recent {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--fs-heading);
+  font-weight: 700;
+}
+
+.none {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
 }
 
 .list {
@@ -47,7 +58,7 @@
 
 .when {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-small);
   white-space: nowrap;
 }
 
@@ -55,7 +66,7 @@
   grid-column: 1 / -1;
   overflow: hidden;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--fs-label);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
