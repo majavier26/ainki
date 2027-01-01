@@ -7,11 +7,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.chat import title_from
-from app.claude import get_claude
+from app.llm import get_llm
 from app.models import Conversation, Message
 from app.models.enums import MessageRole
+from app.settings import Settings, get_settings
 from tests.factories import make_message
-from tests.fakes import FakeClaude
+from tests.fakes import FakeLLM
 from tests.test_conversations import new_chat, signed_in_with
 
 
@@ -38,11 +39,11 @@ async def messages_of(session: AsyncSession, chat_id: str) -> list[Message]:
 
 
 async def test_send_streams_the_reply_then_saves_it(
-    client: AsyncClient, session: AsyncSession, claude: FakeClaude
+    client: AsyncClient, session: AsyncSession, llm: FakeLLM
 ) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
-    claude.reply('¡Qué', ' bon', 'ito!', ' ¿Cuándo los vas a ver?')
+    llm.reply('¡Qué', ' bon', 'ito!', ' ¿Cuándo los vas a ver?')
 
     res = await send(client, chat['id'], 'Mis padres vienen de visita en enero.')
 
@@ -68,16 +69,14 @@ async def test_send_streams_the_reply_then_saves_it(
     assert conversation.updated_at > conversation.created_at
 
 
-async def test_the_prompt_carries_the_level_and_language(
-    client: AsyncClient, claude: FakeClaude
-) -> None:
+async def test_the_prompt_carries_the_level_and_language(client: AsyncClient, llm: FakeLLM) -> None:
     await signed_in_with(client, 'es')  # added at A2 by the helper
     chat = await new_chat(client)
-    claude.reply('¡Hola!')
+    llm.reply('¡Hola!')
 
     await send(client, chat['id'], 'Hola')
 
-    call = claude.calls[-1]
+    call = llm.calls[-1]
     assert 'Spanish' in call['system']
     assert 'CEFR level A2' in call['system']
     assert call['messages'] == [{'role': 'user', 'content': 'Hola'}]
@@ -85,26 +84,26 @@ async def test_the_prompt_carries_the_level_and_language(
 
 
 async def test_two_learner_messages_in_a_row_are_one_turn(
-    client: AsyncClient, session: AsyncSession, claude: FakeClaude
+    client: AsyncClient, session: AsyncSession, llm: FakeLLM
 ) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
     conversation = await session.get(Conversation, chat['id'])
     assert conversation is not None
     await make_message(session, conversation, body='Hola')  # its reply failed
-    claude.reply('¡Hola!')
+    llm.reply('¡Hola!')
 
     await send(client, chat['id'], '¿Estás ahí?')
 
-    assert claude.calls[-1]['messages'] == [{'role': 'user', 'content': 'Hola\n\n¿Estás ahí?'}]
+    assert llm.calls[-1]['messages'] == [{'role': 'user', 'content': 'Hola\n\n¿Estás ahí?'}]
 
 
 async def test_failure_before_the_first_piece_saves_no_reply(
-    client: AsyncClient, session: AsyncSession, claude: FakeClaude
+    client: AsyncClient, session: AsyncSession, llm: FakeLLM
 ) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
-    claude.reply('¡Hola!', fail_after=0)
+    llm.reply('¡Hola!', fail_after=0)
 
     res = await send(client, chat['id'], 'Hola')
 
@@ -114,11 +113,11 @@ async def test_failure_before_the_first_piece_saves_no_reply(
 
 
 async def test_failure_midway_saves_no_half_reply(
-    client: AsyncClient, session: AsyncSession, claude: FakeClaude
+    client: AsyncClient, session: AsyncSession, llm: FakeLLM
 ) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
-    claude.reply('¡Qué', ' bon', 'ito!', fail_after=2)
+    llm.reply('¡Qué', ' bon', 'ito!', fail_after=2)
 
     res = await send(client, chat['id'], 'Hola')
 
@@ -128,12 +127,12 @@ async def test_failure_midway_saves_no_half_reply(
 
 
 async def test_first_message_sets_the_title_and_later_ones_do_not(
-    client: AsyncClient, claude: FakeClaude
+    client: AsyncClient, llm: FakeLLM
 ) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
-    claude.reply('¡Qué bien!')
-    claude.reply('¡Claro!')
+    llm.reply('¡Qué bien!')
+    llm.reply('¡Claro!')
 
     await send(client, chat['id'], 'Mañana voy a la playa con mis amigos de la universidad')
     await send(client, chat['id'], 'Y después vamos a cenar')
@@ -142,27 +141,25 @@ async def test_first_message_sets_the_title_and_later_ones_do_not(
     assert thread['title'] == 'Mañana voy a la playa con mis amigos de…'
 
 
-async def test_reading_the_thread_never_calls_claude(
-    client: AsyncClient, claude: FakeClaude
-) -> None:
+async def test_reading_the_thread_never_calls_claude(client: AsyncClient, llm: FakeLLM) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
-    claude.reply('¡Hola!')
+    llm.reply('¡Hola!')
     await send(client, chat['id'], 'Hola')
-    calls = len(claude.calls)
+    calls = len(llm.calls)
 
     thread = (await client.get(f'/api/conversations/{chat["id"]}')).json()
 
     assert [m['role'] for m in thread['messages']] == ['learner', 'partner']
-    assert len(claude.calls) == calls
+    assert len(llm.calls) == calls
 
 
 async def test_body_is_trimmed_and_stored_in_nfc(
-    client: AsyncClient, session: AsyncSession, claude: FakeClaude
+    client: AsyncClient, session: AsyncSession, llm: FakeLLM
 ) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
-    claude.reply('¡Sí!')
+    llm.reply('¡Sí!')
 
     await send(client, chat['id'], '  ande\u0301n  ')  # NFD é
 
@@ -191,7 +188,7 @@ async def test_without_an_api_key_chat_answers_503(client: AsyncClient) -> None:
     await signed_in_with(client, 'es')
     chat = await new_chat(client)
     app = client._transport.app  # type: ignore[attr-defined]
-    del app.dependency_overrides[get_claude]
+    del app.dependency_overrides[get_llm]
 
     res = await send(client, chat['id'], 'Hola')
 
@@ -205,3 +202,45 @@ def test_title_is_cut_at_a_word_boundary() -> None:
     assert title_from('Mañana voy a la playa con mis amigos de la uni') == (
         'Mañana voy a la playa con mis amigos de…'
     )
+
+
+def _use_openai(client: AsyncClient, settings: Settings, **update: Any) -> None:
+    app = client._transport.app  # type: ignore[attr-defined]
+    openai_settings = settings.model_copy(
+        update={'ai_provider': 'openai', 'chat_model': 'gpt-test-mini', **update}
+    )
+    app.dependency_overrides[get_settings] = lambda: openai_settings
+
+
+async def test_openai_without_its_key_answers_503_naming_it(
+    client: AsyncClient, settings: Settings
+) -> None:
+    await signed_in_with(client, 'es')
+    chat = await new_chat(client)
+    _use_openai(client, settings)
+    app = client._transport.app  # type: ignore[attr-defined]
+    del app.dependency_overrides[get_llm]
+
+    res = await send(client, chat['id'], 'Hola')
+
+    assert res.status_code == 503
+    assert res.json()['detail'] == 'Chat is off: OPENAI_API_KEY is not set'
+
+
+async def test_openai_reply_records_its_model_and_names_the_provider_on_failure(
+    client: AsyncClient, session: AsyncSession, settings: Settings, llm: FakeLLM
+) -> None:
+    await signed_in_with(client, 'es')
+    chat = await new_chat(client)
+    _use_openai(client, settings)
+    llm.name = 'The AI'
+    llm.reply('¡Hola!')
+    llm.reply('¡Hola!', fail_after=0)
+
+    await send(client, chat['id'], 'Hola')
+    failed = await send(client, chat['id'], '¿Qué tal?')
+
+    _, partner, _ = await messages_of(session, chat['id'])
+    assert partner.model == 'gpt-test-mini'
+    assert llm.calls[0]['model'] == 'gpt-test-mini'
+    assert parse_events(failed.text) == [('error', {'detail': "The AI couldn't reply. Try again."})]
