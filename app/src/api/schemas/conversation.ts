@@ -52,6 +52,8 @@ export const senseSchema = z.strictObject({
   reading: z.string().optional(),
   literal: z.string().optional(),
   glosses: z.array(z.string()),
+  // I have a live word note for this word and meaning (S1-05)
+  saved: z.boolean(),
 })
 
 export const threadSchema = z.strictObject({

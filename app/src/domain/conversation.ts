@@ -55,6 +55,8 @@ export type Sense = {
   literal: string | null
   /** In my gloss language, most common first */
   glosses: readonly string[]
+  /** I already have a card for this word with this meaning */
+  saved: boolean
 }
 
 export type Thread = {

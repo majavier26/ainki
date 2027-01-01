@@ -1,6 +1,6 @@
 """A thread's messages with their glosses (S1-02, LOCAL-0706; S1-03): the messages, then one
 query for every glossed sentence, one for every new word's details, and one for every meaning
-the sentences point at, never one query per message."""
+the sentences point at (with whether I saved it, S1-05), never one query per message."""
 
 from collections.abc import Sequence
 from uuid import UUID
@@ -9,13 +9,16 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.gloss.contract import Segment
-from app.models import GrammarValue, Lexeme, LexemeSense, Message, SenseGloss, Sentence
+from app.models import GrammarValue, Lexeme, LexemeSense, Message, Note, SenseGloss, Sentence
 from app.models.enums import GlossStatus
 from app.schemas.conversations import MessageOut, NewTermOut, SenseOut, SentenceOut
 
 
 async def thread_messages(
-    session: AsyncSession, messages: Sequence[Message], gloss_language: str
+    session: AsyncSession,
+    messages: Sequence[Message],
+    gloss_language: str,
+    user_language_id: UUID,
 ) -> tuple[list[MessageOut], list[SenseOut]]:
     """The messages as the thread sends them, and every meaning their sentences point at."""
     glossed = [m.id for m in messages if m.gloss_status == GlossStatus.done]
@@ -37,7 +40,10 @@ async def thread_messages(
     }
     details = await _term_details(session, senses, gloss_language)
     used = await thread_senses(
-        session, [s for rows in sentences.values() for s in rows], gloss_language
+        session,
+        [s for rows in sentences.values() for s in rows],
+        gloss_language,
+        user_language_id,
     )
     return [
         MessageOut(
@@ -56,10 +62,13 @@ async def thread_messages(
 
 
 async def thread_senses(
-    session: AsyncSession, sentences: Sequence[Sentence], gloss_language: str
+    session: AsyncSession,
+    sentences: Sequence[Sentence],
+    gloss_language: str,
+    user_language_id: UUID,
 ) -> list[SenseOut]:
     """Every sense the sentences' words and idiom groups point at, each once, with its glosses
-    in the learner's gloss language in order."""
+    in the learner's gloss language in order, and whether I have a live note for it."""
     ids = {
         sense
         for sentence in sentences
@@ -70,9 +79,19 @@ async def thread_senses(
     if not ids:
         return []
     rows = await session.execute(
-        select(LexemeSense, Lexeme, GrammarValue.hint, SenseGloss.term)
+        select(LexemeSense, Lexeme, GrammarValue.hint, SenseGloss.term, Note.id.is_not(None))
         .join(Lexeme, Lexeme.id == LexemeSense.lexeme_id)
         .outerjoin(GrammarValue, GrammarValue.id == Lexeme.noun_class_id)
+        # At most one live word note per language, word and meaning: no extra rows
+        .outerjoin(
+            Note,
+            and_(
+                Note.user_language_id == user_language_id,
+                Note.lexeme_id == LexemeSense.lexeme_id,
+                Note.sense_id == LexemeSense.id,
+                Note.deleted_at.is_(None),
+            ),
+        )
         .outerjoin(
             SenseGloss,
             and_(
@@ -83,7 +102,7 @@ async def thread_senses(
         .order_by(LexemeSense.id, SenseGloss.position)
     )
     out: dict[int, SenseOut] = {}
-    for sense, lexeme, hint, term in rows.all():
+    for sense, lexeme, hint, term, saved in rows.all():
         entry = out.get(sense.id)
         if entry is None:
             entry = out[sense.id] = SenseOut(
@@ -95,6 +114,7 @@ async def thread_senses(
                 reading=lexeme.reading,
                 literal=sense.literal,
                 glosses=[],
+                saved=saved,
             )
         if term is not None:
             entry.glosses.append(term)

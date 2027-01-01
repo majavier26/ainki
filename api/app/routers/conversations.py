@@ -131,7 +131,9 @@ async def get_thread(
             gloss_job.start_gloss(
                 message.id, llm=llm, settings=settings, session_factory=session_factory
             )
-    out, senses = await thread_messages(session, messages, user.gloss_language)
+    out, senses = await thread_messages(
+        session, messages, user.gloss_language, conversation.user_language_id
+    )
     return Thread(
         id=conversation.id,
         title=conversation.title,
