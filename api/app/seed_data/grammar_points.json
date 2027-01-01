@@ -1,0 +1,40 @@
+[
+  {
+    "language_code": "es",
+    "topic": "Personal a",
+    "rules": [
+      { "name": "Put a before a person who is the direct object", "type": "function_word" }
+    ]
+  },
+  {
+    "language_code": "es",
+    "topic": "Subjunctive triggers",
+    "rules": [
+      { "name": "Use the subjunctive after wishes and requests: querer que, pedir que", "type": "form" },
+      { "name": "In an unlikely si clause, use the imperfect subjunctive: si yo dijera", "type": "form" },
+      { "name": "After querer with the same subject, use the infinitive, not que + verb", "type": "form" }
+    ]
+  },
+  {
+    "language_code": "es",
+    "topic": "Ser vs estar",
+    "rules": [
+      { "name": "Estar for states and places, ser for identity and traits", "type": "word_choice" }
+    ]
+  },
+  {
+    "language_code": "es",
+    "topic": "Articles",
+    "rules": [
+      { "name": "An article agrees with its noun's gender and number: el problema", "type": "agreement" },
+      { "name": "Use the definite article for things in general: me gusta el café", "type": "function_word" }
+    ]
+  },
+  {
+    "language_code": "es",
+    "topic": "Polite requests",
+    "rules": [
+      { "name": "Ask politely with ¿podría…?, ¿puede…? or quería", "type": "naturalness" }
+    ]
+  }
+]
