@@ -3,7 +3,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Conversation, Lexeme, LexemeSense, Message, User, UserLanguage
-from app.models.enums import Cefr, LexemeKind, MessageRole
+from app.models.enums import Cefr, GlossStatus, LexemeKind, MessageRole
 
 
 async def make_user(session: AsyncSession, **overrides: Any) -> User:
@@ -90,6 +90,7 @@ async def make_message(
     if fields['role'] == MessageRole.partner:
         fields.setdefault('model', 'claude-test')
         fields.setdefault('prompt_version', 'chat-test')
+        fields.setdefault('gloss_status', GlossStatus.pending)
     message = Message(**fields)
     session.add(message)
     await session.flush()

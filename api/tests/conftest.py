@@ -1,7 +1,8 @@
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Coroutine, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -17,7 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.pool import NullPool  # noqa: E402
 
 from app.db import get_session, get_session_factory  # noqa: E402
-from app.llm import get_llm  # noqa: E402
+from app.gloss import job as gloss_job  # noqa: E402
+from app.llm import get_llm, get_optional_llm  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.seed import seed  # noqa: E402
 from app.settings import Settings, get_settings  # noqa: E402
@@ -80,6 +82,7 @@ def settings() -> Settings:
             'cookie_secure': False,
             # Pinned, so a CHAT_MODEL in api/.env can't change what tests expect
             'chat_model': 'claude-haiku-5-5',
+            'gloss_model': 'claude-haiku-5-5',
             # No real key in tests, even if api/.env has one
             'anthropic_api_key': None,
             'openai_api_key': None,
@@ -111,5 +114,18 @@ async def client(
     app.dependency_overrides[get_session_factory] = lambda: test_session
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_llm] = lambda: llm
+    app.dependency_overrides[get_optional_llm] = lambda: llm
     async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as client:
         yield client
+
+
+@pytest.fixture(autouse=True)
+def gloss_jobs(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[Coroutine[Any, Any, None]]]:
+    """Gloss jobs a test starts are collected here instead of running, so none runs against
+    the test's session by surprise. A test that wants one awaits it."""
+    started: list[Coroutine[Any, Any, None]] = []
+    monkeypatch.setattr(gloss_job, 'spawn', started.append)
+    yield started
+    for job in started:
+        job.close()
+    gloss_job._glossing.clear()

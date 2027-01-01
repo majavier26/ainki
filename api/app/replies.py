@@ -8,7 +8,7 @@ queue, and if the browser leaves, the task carries on and saves the reply anyway
 import asyncio
 import logging
 import unicodedata
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID
@@ -53,6 +53,7 @@ def start_reply(
     system: str,
     history: list[Message],
     model: str,
+    on_saved: Callable[[UUID], object] | None = None,
 ) -> tuple[asyncio.Queue[ReplyEvent], asyncio.Task[None]]:
     """Starts writing the reply. Call it with no await between it and an is_replying check,
     so two sends can't both start one."""
@@ -66,6 +67,7 @@ def start_reply(
             system=system,
             history=history,
             model=model,
+            on_saved=on_saved,
         )
     )
     _replying[conversation_id] = task
@@ -87,9 +89,11 @@ async def write_reply(
     system: str,
     history: list[Message],
     model: str,
+    on_saved: Callable[[UUID], object] | None = None,
 ) -> None:
     """Streams the reply onto queue, then saves it whole and puts done. A failure at any point
-    saves nothing, not even the pieces already sent, and puts error. Never raises."""
+    saves nothing, not even the pieces already sent, and puts error. Never raises. on_saved
+    gets the saved reply's id, once it's committed: it starts the gloss job (S1-02)."""
     parts: list[str] = []
     try:
         async for piece in llm.stream_text(
@@ -115,6 +119,11 @@ async def write_reply(
         queue.put_nowait(ReplyEvent('error', {'detail': reply_failed(llm)}))
     else:
         queue.put_nowait(ReplyEvent('done', {'id': str(partner.id)}))
+        if on_saved is not None:
+            try:
+                on_saved(partner.id)
+            except Exception:
+                logger.exception('Starting the gloss job for message %s failed', partner.id)
 
 
 async def read_events(queue: asyncio.Queue[ReplyEvent]) -> AsyncIterator[str]:

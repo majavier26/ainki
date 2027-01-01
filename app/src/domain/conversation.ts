@@ -1,3 +1,5 @@
+import type { Sentence } from './sentence'
+
 export type MessageRole = 'learner' | 'partner'
 
 /** The newest message in a chat, for its row in the list. */
@@ -16,19 +18,28 @@ export type ConversationSummary = {
 export type NewTerm = {
   lexemeId: number
   senseId: number
-  sentenceId: string
+  sentenceId: number
   /** The base form with its noun class hint, such as "el cerezo" */
   label: string
   gloss: string
 }
+
+/**
+ * Where a reply's glosses are (S1-02). My own messages are never glossed. A failed gloss leaves
+ * the reply readable, without underlines.
+ */
+export type Gloss =
+  | { status: 'none' }
+  | { status: 'pending' }
+  | { status: 'failed' }
+  | { status: 'done'; sentences: Sentence[]; newTerms: NewTerm[] }
 
 export type Message = {
   id: string
   role: MessageRole
   body: string
   sentAt: Date
-  /** Empty until the reply is glossed (S1-02), and always for my own messages */
-  newTerms: NewTerm[]
+  gloss: Gloss
 }
 
 export type Thread = {
@@ -49,7 +60,7 @@ export type Thread = {
 export const newTermsOf = (thread: Thread): NewTerm[] => {
   const seen = new Set<string>()
   return thread.messages
-    .flatMap((message) => message.newTerms)
+    .flatMap((message) => (message.gloss.status === 'done' ? message.gloss.newTerms : []))
     .filter((term) => {
       const key = `${term.lexemeId}:${term.senseId}`
       if (seen.has(key)) return false
@@ -57,6 +68,10 @@ export const newTermsOf = (thread: Thread): NewTerm[] => {
       return true
     })
 }
+
+/** A reply is still being glossed: the thread checks back until it's done or failed. */
+export const hasPendingGloss = (thread: Thread): boolean =>
+  thread.messages.some((message) => message.gloss.status === 'pending')
 
 export const retryableMessage = (thread: Thread, sending: boolean): Message | null => {
   if (sending || thread.replying) return null

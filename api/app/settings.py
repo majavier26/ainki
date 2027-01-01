@@ -28,14 +28,18 @@ class Settings(BaseSettings):
     # The model each job uses (Q4). claude-sonnet-5-5 is the stronger choice for chat. With
     # AI_PROVIDER=openai, set it to an OpenAI model your key can use
     chat_model: str = 'claude-haiku-5-5'
+    gloss_model: str = 'claude-haiku-5-5'
 
     @model_validator(mode='after')
     def models_match_the_provider(self) -> Self:
-        if self.ai_provider == 'openai' and self.chat_model.startswith('claude-'):
-            raise ValueError(
-                'AI_PROVIDER is openai but CHAT_MODEL is a Claude model: '
-                'set CHAT_MODEL to an OpenAI model in api/.env'
-            )
+        if self.ai_provider == 'openai':
+            for name in ('chat_model', 'gloss_model'):
+                if getattr(self, name).startswith('claude-'):
+                    setting = name.upper()
+                    raise ValueError(
+                        f'AI_PROVIDER is openai but {setting} is a Claude model: '
+                        f'set {setting} to an OpenAI model in api/.env'
+                    )
         return self
 
     @property

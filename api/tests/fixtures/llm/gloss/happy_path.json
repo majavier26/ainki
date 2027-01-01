@@ -1,0 +1,178 @@
+{
+  "sentences": [
+    {
+      "position": 1,
+      "translation": "That's very serious.",
+      "words": [
+        {
+          "w": 1,
+          "gloss": "that",
+          "new_sense": {
+            "glosses": [
+              "that"
+            ]
+          }
+        },
+        {
+          "w": 2,
+          "gloss": "is",
+          "new_sense": {
+            "glosses": [
+              "be"
+            ]
+          }
+        },
+        {
+          "w": 3,
+          "gloss": "very",
+          "new_sense": {
+            "glosses": [
+              "very"
+            ]
+          }
+        },
+        {
+          "w": 4,
+          "gloss": "serious",
+          "new_sense": {
+            "glosses": [
+              "serious"
+            ]
+          }
+        }
+      ],
+      "groups": [
+        {
+          "words": [
+            1
+          ],
+          "gloss": "that"
+        },
+        {
+          "words": [
+            2
+          ],
+          "gloss": "is; be"
+        },
+        {
+          "words": [
+            3
+          ],
+          "gloss": "very"
+        },
+        {
+          "words": [
+            4
+          ],
+          "gloss": "serious"
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "translation": "Please go to the emergency room right now.",
+      "words": [
+        {
+          "w": 5,
+          "gloss": "for",
+          "new_sense": {
+            "glosses": [
+              "for",
+              "by"
+            ]
+          }
+        },
+        {
+          "w": 6,
+          "gloss": "favour",
+          "new_sense": {
+            "glosses": [
+              "favour"
+            ]
+          }
+        },
+        {
+          "w": 7,
+          "gloss": "go",
+          "new_sense": {
+            "glosses": [
+              "go"
+            ]
+          },
+          "lemma": "ir"
+        },
+        {
+          "w": 8,
+          "gloss": "to",
+          "new_sense": {
+            "glosses": [
+              "to"
+            ]
+          }
+        },
+        {
+          "w": 9,
+          "gloss": "emergencies",
+          "new_sense": {
+            "glosses": [
+              "emergency"
+            ]
+          }
+        },
+        {
+          "w": 10,
+          "gloss": "now",
+          "new_sense": {
+            "glosses": [
+              "now"
+            ]
+          }
+        },
+        {
+          "w": 11,
+          "gloss": "same",
+          "new_sense": {
+            "glosses": [
+              "same",
+              "very"
+            ]
+          }
+        }
+      ],
+      "groups": [
+        {
+          "words": [
+            5,
+            6
+          ],
+          "gloss": "please"
+        },
+        {
+          "words": [
+            7
+          ],
+          "gloss": "go; go"
+        },
+        {
+          "words": [
+            8
+          ],
+          "gloss": "to"
+        },
+        {
+          "words": [
+            9
+          ],
+          "gloss": "the emergency room"
+        },
+        {
+          "words": [
+            10,
+            11
+          ],
+          "gloss": "right now"
+        }
+      ]
+    }
+  ]
+}

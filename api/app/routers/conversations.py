@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
@@ -14,23 +15,26 @@ from app.chat import (
     save_learner_message,
 )
 from app.db import SessionFactory, get_session_factory
-from app.llm import LLMDep
+from app.gloss import job as gloss_job
+from app.llm import LLMDep, OptionalLLMDep
 from app.me import CurrentUserLanguage
 from app.models import Conversation, Language, Message, User, UserLanguage
+from app.models.enums import GlossStatus
 from app.prompts.chat import chat_system_prompt
 from app.replies import is_replying, read_events, start_reply
 from app.schemas.conversations import (
     ConversationSummary,
     LastMessage,
-    MessageOut,
     SendMessage,
     Thread,
 )
 from app.settings import Settings, get_settings
+from app.thread import thread_messages
 
 router = APIRouter(prefix='/conversations', tags=['conversations'])
 
 A_REPLY_IS_BEING_WRITTEN = 'A reply is already being written'
+GLOSS_STUCK_AFTER = timedelta(seconds=60)
 
 
 async def owned_conversation(
@@ -99,20 +103,39 @@ async def create_conversation(
 
 
 @router.get('/{conversation_id}', response_model=Thread, response_model_exclude_none=True)
-async def get_thread(conversation_id: UUID, user: CurrentUser, session: Session) -> Thread:
+async def get_thread(
+    conversation_id: UUID,
+    user: CurrentUser,
+    session: Session,
+    llm: OptionalLLMDep,
+    session_factory: Annotated[SessionFactory, Depends(get_session_factory)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Thread:
     conversation = await owned_conversation(session, user, conversation_id)
-    messages = await session.scalars(
-        select(Message)
-        .where(Message.conversation_id == conversation.id)
-        .order_by(Message.created_at, Message.id)
+    messages = list(
+        await session.scalars(
+            select(Message)
+            .where(Message.conversation_id == conversation.id)
+            .order_by(Message.created_at, Message.id)
+        )
     )
+    # A reply still pending a minute after it was saved lost its job (a restart, or a server
+    # that slept): gloss it again. Without a key there's nothing to run it with.
+    stuck_before = datetime.now(UTC) - GLOSS_STUCK_AFTER
+    for message in messages:
+        if (
+            llm is not None
+            and message.gloss_status == GlossStatus.pending
+            and message.created_at < stuck_before
+        ):
+            gloss_job.start_gloss(
+                message.id, llm=llm, settings=settings, session_factory=session_factory
+            )
     return Thread(
         id=conversation.id,
         title=conversation.title,
         replying=is_replying(conversation.id),
-        messages=[
-            MessageOut(id=m.id, role=m.role, body=m.body, created_at=m.created_at) for m in messages
-        ],
+        messages=await thread_messages(session, messages, user.gloss_language),
     )
 
 
@@ -159,5 +182,8 @@ async def send_message(
         system=chat_system_prompt(language.name, user_language.level),
         history=history,
         model=settings.chat_model,
+        on_saved=lambda message_id: gloss_job.start_gloss(
+            message_id, llm=llm, settings=settings, session_factory=session_factory
+        ),
     )
     return StreamingResponse(read_events(queue), media_type='text/event-stream', headers=headers)

@@ -5,7 +5,8 @@ from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 
-from app.models.enums import MessageRole
+from app.gloss.contract import Segment
+from app.models.enums import GlossStatus, MessageRole
 
 
 class LastMessage(BaseModel):
@@ -21,11 +22,37 @@ class ConversationSummary(BaseModel):
     last_message: LastMessage | None = None  # left out of a new, empty chat
 
 
+class SentenceOut(BaseModel):
+    """S0-05's sentence row, as the app's sentenceRowSchema reads it."""
+
+    id: int
+    language_code: str
+    text: str
+    translation: str | None = None
+    segments: list[Segment]
+    position: int
+
+
+class NewTermOut(BaseModel):
+    """A word the reply showed for the first time, for the desktop chat's New words column."""
+
+    lexeme: int
+    sense: int
+    sentence: int  # the first sentence it appears in: S1-05 saves it as the card's example
+    lemma: str
+    hint: str | None = None  # the noun class's hint, such as el
+    gloss: str  # the meaning's first gloss
+
+
 class MessageOut(BaseModel):
     id: UUID
     role: MessageRole
     body: str
     created_at: datetime
+    # Partner messages only (S1-02). sentences and new_terms come once the reply is glossed
+    gloss_status: GlossStatus | None = None
+    sentences: list[SentenceOut] | None = None
+    new_terms: list[NewTermOut] | None = None
 
 
 class Thread(BaseModel):

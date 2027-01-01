@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
-from app.models.enums import MessageRole, message_role
+from app.models.enums import GlossStatus, MessageRole, gloss_status, message_role
 
 
 class Conversation(Base):
@@ -45,6 +45,10 @@ class Message(Base):
         # Only Claude's messages record the model and prompt that wrote them
         CheckConstraint("(role = 'partner') = (model is not null)", name='partner_has_model'),
         CheckConstraint('(model is null) = (prompt_version is null)', name='model_has_prompt'),
+        # Only partner messages are glossed (S1-02)
+        CheckConstraint(
+            "(role = 'partner') = (gloss_status is not null)", name='partner_has_gloss_status'
+        ),
         Index('ix_messages_conversation_id_created_at', 'conversation_id', 'created_at'),
     )
 
@@ -57,6 +61,8 @@ class Message(Base):
     body: Mapped[str] = mapped_column(Text)
     # Words the partner introduced that you might save (S1-02)
     new_terms: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    # pending until the gloss job finishes, then done or failed (S1-02). Null for learner messages
+    gloss_status: Mapped[GlossStatus | None] = mapped_column(gloss_status)
     model: Mapped[str | None] = mapped_column(Text)
     prompt_version: Mapped[str | None] = mapped_column(Text)
     # clock_timestamp(), not now(): now() is fixed per transaction, so two messages saved in
