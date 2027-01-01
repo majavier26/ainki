@@ -1,19 +1,22 @@
 import { IconTargetArrow } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
 import { EmptyState } from '../../components/EmptyState'
+import { PracticeLayout } from '../../components/practice/PracticeLayout'
 
 export const Route = createFileRoute('/_app/practice')({
-  staticData: { title: 'Practice' },
+  staticData: { title: 'Practice', fullScreen: true },
   component: PracticePage,
 })
 
 function PracticePage() {
   return (
-    <EmptyState
-      icon={IconTargetArrow}
-      title="Review your cards"
-      body="Exercises that move from recognising a word to producing it."
-      arrives="Sprint 2"
-    />
+    <PracticeLayout>
+      <EmptyState
+        icon={IconTargetArrow}
+        title="Review your cards"
+        body="Exercises that move from recognising a word to producing it."
+        arrives="Sprint 2"
+      />
+    </PracticeLayout>
   )
 }

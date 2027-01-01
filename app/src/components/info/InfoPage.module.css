@@ -4,8 +4,8 @@ $app-width: 30rem;
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px 16px 24px;
+  gap: var(--page-gap);
+  padding: var(--page-y) var(--page-x) 24px;
 }
 
 .bar {
@@ -40,7 +40,7 @@ $app-width: 30rem;
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 18px;
+  font-size: var(--fs-bar);
   font-weight: 800;
   text-align: left;
   text-overflow: ellipsis;
@@ -91,6 +91,26 @@ $app-width: 30rem;
   visibility: visible;
 }
 
+/* From 1024px: the page keeps to 800px of content, and the bar spans only the main panel,
+   below its top edge, using the offsets Mantine's AppShell sets for the sidebar and column */
+@media (min-width: $desktop) {
+  .page {
+    max-width: calc(800px + 2 * var(--page-x));
+  }
+
+  .bar {
+    top: 13px;
+    right: calc(var(--app-shell-aside-offset, 0px) + 13px);
+    left: calc(var(--app-shell-navbar-offset, 0px) + 13px);
+    gap: 14px;
+    max-width: none;
+    margin-inline: 0;
+    padding: 11px 32px;
+    border-radius: 19px 19px 0 0;
+    background: var(--card);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bar,
   .fab {
@@ -109,6 +129,7 @@ $app-width: 30rem;
 .soonBody {
   margin: 0;
   color: var(--muted);
+  font-size: var(--fs-body);
 }
 
 .soonWhen {
@@ -117,6 +138,6 @@ $app-width: 30rem;
   border-radius: 999px;
   background: var(--lav2);
   color: var(--priink);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 600;
 }

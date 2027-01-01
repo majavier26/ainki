@@ -29,6 +29,12 @@
   --practice: #ff9c45; /* orange */
   --chats: #6c5ce7; /* purple */
   --news: #ff5c8d; /* pink */
+  /* Activity squares, from no practice (0) to a lot (4). In dark they darken toward less */
+  --activity-0: #f3f1fe;
+  --activity-1: #cfc9fb;
+  --activity-2: #a99ff7;
+  --activity-3: #8579f1;
+  --activity-4: #5b4bd8;
 }
 
 :root[data-mantine-color-scheme='dark'] {
@@ -53,6 +59,11 @@
   --practice: #ff9c45;
   --chats: #6c5ce7;
   --news: #ff5c8d;
+  --activity-0: #25213f;
+  --activity-1: #3b3470;
+  --activity-2: #5446a8;
+  --activity-3: #7a6cec;
+  --activity-4: #b3a9ff;
 }
 
 /* Mantine's errors in our red, which reads better on its pale fills than Mantine's own */

@@ -3,6 +3,7 @@ import '@fontsource/noto-sans-jp/400.css'
 import '@fontsource/noto-sans-jp/700.css'
 import '@mantine/core/styles.css'
 import './styles/tokens.css'
+import './styles/scale.css'
 import './styles/scrollbar.css'
 
 import { MantineProvider } from '@mantine/core'

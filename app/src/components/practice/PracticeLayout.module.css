@@ -1,0 +1,146 @@
+/*
+ * Focused practice: no sidebar, no tab bar, at either size. A header with End practice and the
+ * progress, a centred column for the exercise, and a bottom bar that a result band replaces.
+ */
+$bar-width: 832px;
+$column-width: 576px;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* The header and the bottom bar share one centred width */
+.row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: $bar-width;
+  margin: 0 auto;
+  padding-inline: var(--page-x);
+}
+
+.header {
+  gap: 16px;
+  padding-top: var(--page-y);
+}
+
+.end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.end:hover {
+  background: var(--lav2);
+}
+
+.track {
+  flex: 1;
+  height: 11px;
+  overflow: hidden;
+  border-radius: 799px;
+  background: var(--lav);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 799px;
+  background: var(--pri);
+  transition: width 200ms ease;
+}
+
+.count {
+  min-width: 45px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: right;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: $column-width;
+  margin: 0 auto;
+  padding: 32px var(--page-x);
+}
+
+.footer {
+  border-top: 2px solid var(--line);
+}
+
+.footer .row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 13px;
+  padding-block: 19px;
+}
+
+/* Key hints only mean something with a keyboard */
+.hint {
+  display: none;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.band {
+  background: var(--lav);
+  color: var(--lavink);
+}
+
+.band[data-tone='wrong'] {
+  background: var(--pink);
+  color: var(--pinkink);
+}
+
+.band .row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 19px;
+  padding-block: 21px;
+}
+
+.bandText {
+  display: flex;
+  flex: 1 1 336px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: var(--fs-small);
+}
+
+.bandTitle {
+  margin: 0;
+  color: var(--priink);
+  font-size: var(--fs-bar);
+  font-weight: 800;
+}
+
+.band[data-tone='wrong'] .bandTitle {
+  color: var(--red);
+}
+
+.bandActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: $desktop) {
+  .hint {
+    display: inline;
+  }
+}

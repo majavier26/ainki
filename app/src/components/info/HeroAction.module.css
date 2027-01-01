@@ -1,24 +1,22 @@
 .hero {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.row {
-  display: flex;
+  display: grid;
+  grid-template-areas:
+    'text mark'
+    'start start';
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 18px 16px;
 }
 
 .text {
-  flex: 1;
+  grid-area: text;
   min-width: 0;
 }
 
 .title {
   margin: 0;
   color: var(--ink);
-  font-size: 28px;
+  font-size: var(--fs-title);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -27,17 +25,19 @@
 .line {
   margin: 6px 0 0;
   color: var(--muted);
+  font-size: var(--fs-body);
 }
 
 /* The coloured circle, with a soft highlight and a shadow along its bottom */
 .mark {
+  grid-area: mark;
   position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 84px;
-  height: 84px;
+  width: var(--hero-mark);
+  height: var(--hero-mark);
   overflow: hidden;
   border-radius: 50%;
   color: #fff;
@@ -72,7 +72,27 @@
 }
 
 .start {
-  min-height: 56px;
+  grid-area: start;
+  width: 100%;
+  min-height: var(--hero-start);
+}
+
+/* From 1024px: Start under the text at its own width, the circle on the right of both */
+@media (min-width: $desktop) {
+  .hero {
+    grid-template-areas:
+      'text mark'
+      'start mark';
+    row-gap: 18px;
+    column-gap: 19px;
+  }
+
+  .start {
+    justify-self: start;
+    align-self: start;
+    width: auto;
+    box-shadow: 0 6px 16px rgba(108, 92, 231, 0.3);
+  }
 }
 
 .xp {
@@ -83,6 +103,11 @@
 
 .divider {
   height: 1px;
-  margin: 2px -16px 0;
+  margin: 2px calc(-1 * var(--page-x)) 0;
   background: var(--line);
+}
+
+.markIcon {
+  width: var(--hero-icon);
+  height: var(--hero-icon);
 }
