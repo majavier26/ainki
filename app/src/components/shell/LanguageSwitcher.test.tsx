@@ -4,6 +4,7 @@ import type { z } from 'zod'
 import { apiFetch } from '../../api/http'
 import { meRow, TURKISH_ID, userLanguageRows } from '../../test/fixtures'
 import { renderShellAt } from '../../test/renderShell'
+import { HomeView } from '../home/HomeView'
 
 vi.mock('../../api/http', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../api/http')>()),
@@ -24,7 +25,7 @@ describe('LanguageSwitcher', () => {
   })
 
   it('shows the current language, and switching calls make-current and updates the header', async () => {
-    renderShellAt('/')
+    renderShellAt('/', undefined, { '/': HomeView })
 
     const switcher = await screen.findByRole('button', { name: /Studying Spanish/ })
     expect(within(switcher).getByText('ES')).toBeInTheDocument()
@@ -45,7 +46,7 @@ describe('LanguageSwitcher', () => {
   })
 
   it('lists my languages with their levels', async () => {
-    renderShellAt('/')
+    renderShellAt('/', undefined, { '/': HomeView })
 
     fireEvent.click(await screen.findByRole('button', { name: /Studying Spanish/ }))
 

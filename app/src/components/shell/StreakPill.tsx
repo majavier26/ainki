@@ -1,7 +1,7 @@
 import { IconFlame, IconStar } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
 import { useStreak } from '../../api/queries/streak'
-import classes from './Header.module.css'
+import classes from './HomeHeader.module.css'
 
 export const StreakPill = () => {
   const { streak, xp } = useStreak()

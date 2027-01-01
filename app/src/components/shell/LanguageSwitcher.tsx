@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useCurrentLanguage, useMakeCurrent } from '../../api/queries/currentLanguage'
 import { userLanguagesQuery } from '../../api/queries/languages'
 import { AddLanguageModal } from './AddLanguageModal'
-import classes from './Header.module.css'
+import classes from './HomeHeader.module.css'
 
 export const LanguageSwitcher = () => {
   const current = useCurrentLanguage()
