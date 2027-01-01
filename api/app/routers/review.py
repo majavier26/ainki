@@ -2,13 +2,23 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.auth import CurrentUser, Session
 from app.clock import Now
 from app.me import CurrentUserLanguage
+from app.models.enums import ExerciseType
+from app.review_answers import answer_card, lock_card
 from app.review_queue import queue, summary
-from app.schemas.review import QueueCard, QueueNote, ReviewQueue, ReviewSummary
+from app.schemas.review import (
+    AnsweredCard,
+    QueueCard,
+    QueueNote,
+    ReviewAnswer,
+    ReviewQueue,
+    ReviewResult,
+    ReviewSummary,
+)
 
 router = APIRouter(prefix='/review', tags=['review'])
 
@@ -58,3 +68,42 @@ async def review_queue(
         due=counts.due,
         new=counts.new,
     )
+
+
+@router.post(
+    '/answers',
+    response_model=ReviewResult,
+    response_model_exclude_none=True,
+    status_code=status.HTTP_201_CREATED,
+)
+async def answer(body: ReviewAnswer, user: CurrentUser, session: Session, now: Now) -> ReviewResult:
+    """One rating: the scheduler's verdict, a review log and the card's new schedule, in one
+    transaction. The card's row is locked, so two answers to one card apply one after the other.
+    Any of my languages will do, not only the current one. Nothing is committed until the end,
+    so a failure part way leaves the card as it was: the session rolls back when it closes."""
+    locked = await lock_card(session, user.id, body.card_id)
+    # Someone else's card, a missing one and a deleted note's all answer 404, so ids
+    # can't be probed
+    if locked is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, 'Card not found')
+    if body.exercise == ExerciseType.inflect:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, 'inflect drills a form, not a card'
+        )
+    card, target_retention = locked
+    answered = await answer_card(session, card, target_retention, body, now)
+    result = ReviewResult(
+        log_id=answered.log.id,
+        card=AnsweredCard(
+            id=card.id,
+            state=card.state,
+            step=card.step,
+            stability=card.stability,
+            difficulty=card.difficulty,
+            due_at=card.due_at,
+            reps=card.reps,
+            lapses=card.lapses,
+        ),
+    )
+    await session.commit()
+    return result
