@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Sense } from '../../domain/conversation'
 import { toRuns } from '../../domain/render'
 import type { Sentence, Word } from '../../domain/sentence'
+import type { GlossView } from '../../domain/user'
 import { GlossBubble } from './GlossBubble'
 import classes from './SentenceText.module.css'
 import type { BubbleControls } from './useGlossBubble'
@@ -22,6 +23,8 @@ type Props = {
   sentence: Sentence
   senses: ReadonlyMap<number, Sense>
   bubble: BubbleControls
+  /** Word by word puts each word's own gloss under it */
+  view: GlossView
 }
 
 /**
@@ -30,7 +33,7 @@ type Props = {
  * Tapping a word pins its group's bubble; a mouse resting on a word shows it too. Every word
  * sits in a Popover, so opening one never remounts the button and focus stays on it.
  */
-export const SentenceText = ({ sentence, senses, bubble }: Props) => {
+export const SentenceText = ({ sentence, senses, bubble, view }: Props) => {
   const [active, setActive] = useState<string | null>(null)
   const groups = new Map(sentence.groups.map((group) => [group.id, group]))
   const tone = new Map(
@@ -38,7 +41,7 @@ export const SentenceText = ({ sentence, senses, bubble }: Props) => {
   )
 
   return (
-    <span className={classes.sentence}>
+    <span className={classes.sentence} data-view={view}>
       {toRuns(sentence).map((run, index) => {
         if (run.kind === 'text') return <span key={index}>{run.text}</span>
         const group = groups.get(run.groupId)
@@ -80,7 +83,17 @@ export const SentenceText = ({ sentence, senses, bubble }: Props) => {
                   if (event.key === 'Escape' && opened) bubble.close()
                 }}
               >
-                {run.text}
+                {view === 'word_by_word' ? (
+                  <span className={classes.stack}>
+                    <span>{run.text}</span>
+                    {/* The bubble says it too; read aloud, the word's name stays the word */}
+                    <span className={classes.under} aria-hidden>
+                      {run.word.gloss}
+                    </span>
+                  </span>
+                ) : (
+                  run.text
+                )}
               </button>
             </Popover.Target>
             <Popover.Dropdown

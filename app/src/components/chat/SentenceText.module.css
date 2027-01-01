@@ -30,6 +30,26 @@
   }
 }
 
+/* Word by word: each word stacks over its own gloss, and underlines are lighter */
+[data-view='word_by_word'] .word {
+  border-bottom-width: 1px;
+  border-bottom-style: dotted;
+  vertical-align: top;
+}
+
+.stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.under {
+  color: var(--muted);
+  font-size: var(--fs-label);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
 .tone1 {
   --group-tone: var(--group-1);
 }

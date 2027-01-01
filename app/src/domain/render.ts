@@ -48,3 +48,11 @@ export const replyParts = (body: string, sentences: readonly Sentence[]): readon
   })
   return parts
 }
+
+/** A reply's translation: its sentences' translations joined with spaces, or null if none has one */
+export const translationOf = (sentences: readonly Sentence[]): string | null => {
+  const parts = sentences.flatMap((sentence): string[] =>
+    sentence.translation ? [sentence.translation] : [],
+  )
+  return parts.length > 0 ? parts.join(' ') : null
+}

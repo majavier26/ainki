@@ -1,7 +1,8 @@
 import { Button } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Message, Sense } from '../../domain/conversation'
+import type { GlossView } from '../../domain/user'
 import classes from './Chat.module.css'
 import { MessageBubble } from './MessageBubble'
 import { ReplyBubble } from './ReplyBubble'
@@ -11,6 +12,7 @@ type Props = {
   messages: Message[]
   /** The meanings the glossed replies use, for their bubbles */
   senses: ReadonlyMap<number, Sense>
+  view: GlossView
   /** The reply being written: its text so far, '' for dots, null for no bubble */
   replyText: string | null
   /** My last message, when Retry should show under it */
@@ -27,6 +29,7 @@ const NEAR_BOTTOM_PX = 48
 export const MessageList = ({
   messages,
   senses,
+  view,
   replyText,
   retryable,
   error,
@@ -37,6 +40,14 @@ export const MessageList = ({
   const scroller = useRef<HTMLDivElement>(null)
   // One gloss bubble for the whole thread
   const bubble = useGlossBubble()
+  // Which replies show their translation: local to this visit, never saved
+  const [translated, setTranslated] = useState<ReadonlySet<string>>(new Set())
+  const toggleTranslation = (messageId: string) =>
+    setTranslated((shown) => {
+      const next = new Set(shown)
+      if (!next.delete(messageId)) next.add(messageId)
+      return next
+    })
   // Follows new text unless I've scrolled up to read. True on open, so it starts at the bottom
   const stuck = useRef(true)
 
@@ -62,6 +73,9 @@ export const MessageList = ({
           lang={lang}
           senses={senses}
           bubble={bubble}
+          view={view}
+          translated={translated.has(message.id)}
+          onToggleTranslation={toggleTranslation}
         />
       ))}
       {replyText !== null && <ReplyBubble text={replyText} lang={lang} />}

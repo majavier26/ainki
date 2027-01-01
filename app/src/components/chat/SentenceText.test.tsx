@@ -99,7 +99,7 @@ const Thread = ({ sentences }: { sentences: Sentence[] }) => {
     <>
       {sentences.map((s) => (
         <p key={s.id}>
-          <SentenceText sentence={s} senses={senses} bubble={bubble} />
+          <SentenceText sentence={s} senses={senses} bubble={bubble} view="meaning" />
         </p>
       ))}
       <button type="button">outside</button>
@@ -277,7 +277,15 @@ describe('MessageBubble', () => {
   })
 
   const Bubble = ({ message }: { message: Message }) => (
-    <MessageBubble message={message} lang="es" senses={senses} bubble={useGlossBubble()} />
+    <MessageBubble
+      message={message}
+      lang="es"
+      senses={senses}
+      bubble={useGlossBubble()}
+      view="meaning"
+      translated={false}
+      onToggleTranslation={() => {}}
+    />
   )
 
   it.each([['pending' as const], ['failed' as const]])('a %s reply is plain text', (status) => {
@@ -291,6 +299,7 @@ describe('MessageBubble', () => {
   it('a glossed reply is underlined word by word', () => {
     renderIn(<Bubble message={reply({ status: 'done', sentences: [idiom], newTerms: [] })} />)
 
-    expect(screen.getAllByRole('button')).toHaveLength(5)
+    const words = screen.getAllByRole('button').filter((button) => button.dataset.group)
+    expect(words).toHaveLength(5)
   })
 })

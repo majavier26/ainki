@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { threadQuery } from '../../api/queries/conversations'
-import { useCurrentLanguage } from '../../api/queries/currentLanguage'
+import { useCurrentLanguage, useSetGlossView } from '../../api/queries/currentLanguage'
 import { useSendMessage } from '../../api/queries/sendMessage'
 import { retryableMessage } from '../../domain/conversation'
 import classes from './Chat.module.css'
@@ -11,7 +11,8 @@ import { ThreadHeader } from './ThreadHeader'
 type Props = { conversationId: string }
 
 export const ThreadPanel = ({ conversationId }: Props) => {
-  const { id: userLanguageId, code, name } = useCurrentLanguage()
+  const { id: userLanguageId, code, name, glossView } = useCurrentLanguage()
+  const setGlossView = useSetGlossView()
   const { data: thread } = useSuspenseQuery(threadQuery(userLanguageId, conversationId))
   const { sending, replyText, error, send, retry } = useSendMessage(userLanguageId, conversationId)
   const retryable = retryableMessage(thread, sending)
@@ -20,10 +21,16 @@ export const ThreadPanel = ({ conversationId }: Props) => {
 
   return (
     <div className={classes.thread}>
-      <ThreadHeader title={thread.title} languageName={name} />
+      <ThreadHeader
+        title={thread.title}
+        languageName={name}
+        glossView={glossView}
+        onGlossView={(view) => setGlossView.mutate({ userLanguageId, glossView: view })}
+      />
       <MessageList
         messages={thread.messages}
         senses={thread.senses}
+        view={glossView}
         replyText={shownReply}
         retryable={retryable}
         error={retryable ? error : null}
