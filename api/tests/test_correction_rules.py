@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.corrections import RULE_CUTOFF
 from app.db import SessionFactory
-from app.models import Conversation, GrammarPoint, Message
+from app.models import Conversation, Correction, GrammarPoint, Message
 from app.models.enums import GrammarPointSource
 from app.prompts.correction import Change, CorrectionAnswer
 from app.settings import Settings
@@ -222,3 +222,29 @@ async def test_past_the_cutoff_only_topics_i_used_keep_their_rules(
     assert 'rules' not in topics['Articles']
     assert INFINITIVE_RULE in [r['name'] for r in topics['Subjunctive triggers']['rules']]
     assert 'past the cut-off' in caplog.text
+
+
+async def test_the_configured_model_and_version_are_recorded_everywhere(
+    session: AsyncSession, llm: FakeLLM, settings: Settings, session_factory: SessionFactory
+) -> None:
+    configured = settings.model_copy(update={'correction_model': 'claude-test-correction'})
+    message = await learner_message(session)
+    new_rule = {'topic_name': 'Subject pronouns', 'name': 'Leave out yo'}
+    llm.answer(answer(replaced(1, 2, 'Quiero', type='naturalness', new_rule=new_rule)))
+
+    await run(message, llm, configured, session_factory)
+
+    assert llm.calls[-1]['model'] == 'claude-test-correction'
+    correction = await session.get(Correction, message)
+    assert correction is not None
+    assert (correction.model, correction.prompt_version) == (
+        'claude-test-correction',
+        'correction-v1',
+    )
+    (item,) = await items_of(session, message)
+    rule = await session.get(GrammarPoint, item.grammar_point_id)
+    assert rule is not None and rule.parent_id is not None
+    topic = await session.get(GrammarPoint, rule.parent_id)
+    assert topic is not None
+    for point in (rule, topic):
+        assert (point.model, point.prompt_version) == ('claude-test-correction', 'correction-v1')

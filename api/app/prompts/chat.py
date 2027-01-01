@@ -8,6 +8,9 @@ from app.models import Message
 from app.models.enums import MessageRole
 
 CHAT_PROMPT_VERSION = 'chat-v1'
+# The template's SHA-256. tests/test_prompt_versions.py fails when the text changes without it:
+# bump the version, then update this
+CHAT_PROMPT_SHA256 = '1cdbacae3eb53742fb9dd272af1ab990f22df6df8a3f67582ff938a2e2f1dbbc'
 HISTORY_LIMIT = 20
 
 CHAT_SYSTEM_TEMPLATE = """\

@@ -4,6 +4,9 @@ the text changes."""
 import json
 
 TAG_PROMPT_VERSION = 'tag-v1'
+# The template's SHA-256. tests/test_prompt_versions.py fails when the text changes without it:
+# bump the version, then update this
+TAG_PROMPT_SHA256 = 'db5d66573773dac4cb90685f39e5032c6940287d63997d7236ae62026f5d4fc4'
 
 TAG_SYSTEM = """You split {language_name} text into sentences and words, and tag every word.
 Copy every sentence and every word exactly as written, in order: never correct, translate or \

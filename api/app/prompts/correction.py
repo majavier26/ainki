@@ -12,6 +12,9 @@ from app.gloss.tagging import Token
 from app.models.enums import MISTAKE_CODES, MistakeCode
 
 CORRECTION_PROMPT_VERSION = 'correction-v1'
+# The template's SHA-256. tests/test_prompt_versions.py fails when the text changes without it:
+# bump the version, then update this
+CORRECTION_PROMPT_SHA256 = 'a711f8c6bda58f0ea8137fcb805104adf24774e5344614009dd021dff637229e'
 
 CORRECTION_SYSTEM = """\
 You check one message written by someone learning {language_name} at CEFR level {level}. \
