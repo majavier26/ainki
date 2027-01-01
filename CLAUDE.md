@@ -51,6 +51,14 @@ Don't add a dependency that isn't in the story's spec without asking first.
 - Never sort a cached array in place. Use `toSorted()`.
 - Don't edit `app/src/routeTree.gen.ts`: the router plugin writes it.
 
+## Screen layout
+
+- **No shared header.** The shell draws the page and the tab bar only. `HomeHeader` (the language switcher, and the streak and XP pill that opens Profile) appears on Home and Profile and nowhere else. A route's `staticData.title` names the browser tab.
+- **Info pages** (Chats, News, Cards, and later tabs like them) use `InfoPage` from `app/src/components/info/`. It holds `HeroAction` (a title, one line, a circle in the area's tone, and Start with its XP), then a divider, then the page. Pass `start` as a link or a button; leave it out when there's nothing to start, and the page then never collapses.
+- **Collapsing:** once Start scrolls under the top, `CollapsedBar` slides in and `ActionFab`, a round Start, appears above the tab bar. One `useIntersection` hook watches the Start button, with the bar's height as the top margin. While away, both are `inert` and `aria-hidden`, and under reduced motion they don't animate. Don't build another scroll listener for this.
+- **Tones:** `--practice` (orange), `--chats` (purple) and `--news` (pink) in `app/src/styles/tokens.css`, the same in light and dark. An area's colour comes from its tone token, never a hex in a component.
+- **Empty states:** a tab whose sprint hasn't landed shows its `InfoPage` hero with a `ComingSoon` note ("Arrives in Sprint N"). Home and Practice keep the plain `EmptyState`.
+
 ## Python conventions
 
 - Single quotes (ruff format, `quote-style = 'single'`), type hints everywhere, async all the way down.

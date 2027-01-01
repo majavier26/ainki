@@ -4,7 +4,7 @@ declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     /** The route takes the whole screen, so the layout hides the tab bar (Sprint 1's chat thread) */
     fullScreen?: boolean
-    /** The page title the header shows */
+    /** The page title, shown in the browser tab */
     title?: string
   }
 }

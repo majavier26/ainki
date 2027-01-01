@@ -8,6 +8,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
+import { Suspense, type ComponentType } from 'react'
 import { toMe } from '../api/adapters/me'
 import { keys } from '../api/keys'
 import { Shell } from '../components/shell/Shell'
@@ -16,6 +17,10 @@ import { theme } from '../theme'
 import { meRow } from './fixtures'
 
 const PAGES = ['/', '/chats', '/practice', '/news', '/cards', '/profile'] as const
+type Page = (typeof PAGES)[number]
+
+/** Real page components to mount in place of the stand-ins, such as Home */
+export type PageOverrides = Partial<Record<Page, ComponentType>>
 
 export const testQueryClient = (me: Me = toMe(meRow())): QueryClient => {
   const queryClient = new QueryClient({
@@ -25,17 +30,31 @@ export const testQueryClient = (me: Me = toMe(meRow())): QueryClient => {
   return queryClient
 }
 
-/** Renders the shell at `path`, signed in, inside a memory-history router with stand-in pages. */
-export const renderShellAt = (path: string, queryClient: QueryClient = testQueryClient()) => {
+/**
+ * Renders the shell at `path`, signed in, inside a memory-history router with stand-in pages.
+ * `pages` swaps a stand-in for the real page; it renders inside Suspense, as the app's does.
+ */
+export const renderShellAt = (
+  path: string,
+  queryClient: QueryClient = testQueryClient(),
+  pages: PageOverrides = {},
+) => {
   const rootRoute = createRootRoute({ component: Shell })
-  const pages = PAGES.map((page) =>
-    createRoute({
+  const pageRoutes = PAGES.map((page) => {
+    const Real = pages[page]
+    return createRoute({
       getParentRoute: () => rootRoute,
       path: page,
       staticData: { title: `Title of ${page}` },
-      component: () => <p>Page {page}</p>,
-    }),
-  )
+      component: Real
+        ? () => (
+            <Suspense fallback={<p>Loading</p>}>
+              <Real />
+            </Suspense>
+          )
+        : () => <p>Page {page}</p>,
+    })
+  })
   const fullScreen = createRoute({
     getParentRoute: () => rootRoute,
     path: '/full',
@@ -43,15 +62,16 @@ export const renderShellAt = (path: string, queryClient: QueryClient = testQuery
     component: () => <p>Full-screen page</p>,
   })
   const router = createRouter({
-    routeTree: rootRoute.addChildren([...pages, fullScreen]),
+    routeTree: rootRoute.addChildren([...pageRoutes, fullScreen]),
     history: createMemoryHistory({ initialEntries: [path] }),
   })
 
-  return render(
+  const view = render(
     <MantineProvider theme={theme} env="test">
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>
     </MantineProvider>,
   )
+  return { ...view, router }
 }

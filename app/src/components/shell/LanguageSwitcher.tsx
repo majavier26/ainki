@@ -5,8 +5,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useCurrentLanguage, useMakeCurrent } from '../../api/queries/currentLanguage'
 import { userLanguagesQuery } from '../../api/queries/languages'
-import { AddLanguageModal } from './AddLanguageModal'
-import classes from './Header.module.css'
+import { AddLanguageDialog } from '../languages/AddLanguageDialog'
+import classes from './HomeHeader.module.css'
 
 export const LanguageSwitcher = () => {
   const current = useCurrentLanguage()
@@ -55,7 +55,7 @@ export const LanguageSwitcher = () => {
         </Menu.Dropdown>
       </Menu>
 
-      <AddLanguageModal
+      <AddLanguageDialog
         opened={addOpen}
         onClose={addModal.close}
         takenCodes={userLanguages.data?.map((language): string => language.code) ?? []}

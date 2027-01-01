@@ -1,6 +1,5 @@
-import { IconHome } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
-import { EmptyState } from '../../components/EmptyState'
+import { HomeView } from '../../components/home/HomeView'
 
 export const Route = createFileRoute('/_app/')({
   staticData: { title: 'Home' },
@@ -8,12 +7,5 @@ export const Route = createFileRoute('/_app/')({
 })
 
 function HomePage() {
-  return (
-    <EmptyState
-      icon={IconHome}
-      title="Pick up where you left off"
-      body="Chat, practise or read, from one place."
-      arrives="Sprint 5"
-    />
-  )
+  return <HomeView />
 }

@@ -11,7 +11,7 @@ type Props = {
   onAdded: () => void
 }
 
-/** Pick a language and a level. Used by Welcome and by the switcher's "Add a language". */
+/** Pick a language and a level. Used by Welcome and by the Add a language dialog. */
 export const LanguageLevelForm = ({ takenCodes, submitLabel, onAdded }: Props) => {
   const { data: languages } = useSuspenseQuery(languagesQuery)
   const addLanguage = useAddLanguage()

@@ -1,7 +1,5 @@
-import { IconNews } from '@tabler/icons-react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useCurrentLanguage } from '../../api/queries/currentLanguage'
-import { EmptyState } from '../../components/EmptyState'
+import { NewsEmpty } from '../../components/news/NewsEmpty'
 
 export const Route = createFileRoute('/_app/news')({
   staticData: { title: 'News' },
@@ -9,13 +7,5 @@ export const Route = createFileRoute('/_app/news')({
 })
 
 function NewsPage() {
-  const languageName = useCurrentLanguage().name
-  return (
-    <EmptyState
-      icon={IconNews}
-      title={`Read the news in ${languageName}`}
-      body="Short articles every morning, glossed word by word."
-      arrives="Sprint 3"
-    />
-  )
+  return <NewsEmpty />
 }
