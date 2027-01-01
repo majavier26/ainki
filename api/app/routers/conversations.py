@@ -14,6 +14,7 @@ from app.chat import (
     recent_history,
     save_learner_message,
 )
+from app.corrections import start_correction
 from app.db import SessionFactory, get_session_factory
 from app.gloss import job as gloss_job
 from app.llm import LLMDep, OptionalLLMDep
@@ -166,6 +167,10 @@ async def send_message(
 
     # Your message is saved before Claude is called, and only once (LOCAL-0605)
     saved = await save_learner_message(session, conversation, body.id, body.body)
+    if saved.inserted:
+        # Checked beside the reply, in its own job: nothing waits for it, and a Retry of the
+        # same id doesn't check it again (S1-04)
+        start_correction(body.id, llm=llm, settings=settings, session_factory=session_factory)
     headers = {'Cache-Control': 'no-cache'}
     if saved.answered_by is not None:
         return StreamingResponse(

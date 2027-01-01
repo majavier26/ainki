@@ -1,0 +1,25 @@
+{
+  "natural": false,
+  "changes": [
+    {
+      "operation": "unnecessary",
+      "first": 1,
+      "last": 1,
+      "type": "naturalness",
+      "new_rule": {
+        "topic_name": "Subject pronouns",
+        "name": "Leave out a subject pronoun the verb already shows"
+      },
+      "note": "You don't need \"Yo\": \"quiero\" already shows that you are the one who wants."
+    },
+    {
+      "operation": "replaced",
+      "first": 3,
+      "last": 4,
+      "replacement": "visitar",
+      "type": "form",
+      "rule": "After querer with the same subject, use the infinitive, not que + verb",
+      "note": "After \"quiero\", when you are also the one visiting, use the infinitive \"visitar\", not \"que visito\"."
+    }
+  ]
+}

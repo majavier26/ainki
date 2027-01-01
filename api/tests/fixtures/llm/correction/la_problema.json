@@ -1,0 +1,14 @@
+{
+  "natural": false,
+  "changes": [
+    {
+      "operation": "replaced",
+      "first": 1,
+      "last": 1,
+      "replacement": "El",
+      "type": "agreement",
+      "rule": "An article agrees with its noun's gender and number: el problema",
+      "note": "\"problema\" is masculine, so \"La\" becomes \"El\"."
+    }
+  ]
+}

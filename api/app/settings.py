@@ -29,11 +29,12 @@ class Settings(BaseSettings):
     # AI_PROVIDER=openai, set it to an OpenAI model your key can use
     chat_model: str = 'claude-haiku-5-5'
     gloss_model: str = 'claude-haiku-5-5'
+    correction_model: str = 'claude-haiku-5-5'
 
     @model_validator(mode='after')
     def models_match_the_provider(self) -> Self:
         if self.ai_provider == 'openai':
-            for name in ('chat_model', 'gloss_model'):
+            for name in ('chat_model', 'gloss_model', 'correction_model'):
                 if getattr(self, name).startswith('claude-'):
                     setting = name.upper()
                     raise ValueError(

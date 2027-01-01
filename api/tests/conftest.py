@@ -17,6 +17,7 @@ from sqlalchemy import Connection, text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine  # noqa: E402
 from sqlalchemy.pool import NullPool  # noqa: E402
 
+from app import corrections  # noqa: E402
 from app.db import get_session, get_session_factory  # noqa: E402
 from app.gloss import job as gloss_job  # noqa: E402
 from app.llm import get_llm, get_optional_llm  # noqa: E402
@@ -83,6 +84,7 @@ def settings() -> Settings:
             # Pinned, so a CHAT_MODEL in api/.env can't change what tests expect
             'chat_model': 'claude-haiku-5-5',
             'gloss_model': 'claude-haiku-5-5',
+            'correction_model': 'claude-haiku-5-5',
             # No real key in tests, even if api/.env has one
             'anthropic_api_key': None,
             'openai_api_key': None,
@@ -129,3 +131,16 @@ def gloss_jobs(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[Coroutine[Any, 
     for job in started:
         job.close()
     gloss_job._glossing.clear()
+
+
+@pytest.fixture(autouse=True)
+def correction_jobs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[list[Coroutine[Any, Any, None]]]:
+    """Correction jobs a send starts are collected here instead of running, like gloss jobs.
+    A test that wants one awaits it."""
+    started: list[Coroutine[Any, Any, None]] = []
+    monkeypatch.setattr(corrections, 'spawn', started.append)
+    yield started
+    for job in started:
+        job.close()
